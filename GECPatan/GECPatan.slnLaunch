@@ -10,12 +10,12 @@
       {
         "Path": "GECPatan.Api\\GECPatan.Api.csproj",
         "Action": "Start",
-        "DebugTarget": "https"
+        "DebugTarget": "IIS Express"
       },
       {
         "Path": "GECPatan.Web\\GECPatan.Web.csproj",
         "Action": "Start",
-        "DebugTarget": "IIS Express"
+        "DebugTarget": "https"
       }
     ]
   }
