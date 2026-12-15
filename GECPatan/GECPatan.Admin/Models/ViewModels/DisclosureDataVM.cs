@@ -54,51 +54,35 @@ namespace GECPatan.Admin.Models.ViewModels
     {
         public int PrincipalId { get; set; }
         public string Name { get; set; } = string.Empty;
-        public string? Designation { get; set; }
+        public string Designation { get; set; } = "Principal";
         public string? Email { get; set; }
         public string? Contact { get; set; }
-        public string? PhotoPath { get; set; }
-        public string? AreaOfInterest { get; set; }
-        public string? DateOfJoiningInstitute { get; set; }
+        public string? DateOfBirth { get; set; }
         public string Qualifications { get; set; } = string.Empty;
-        public int ExperienceYears { get; set; }
-
+        public string? Website { get; set; }
+        public string? AreaOfInterest { get; set; }
+        public string? ImagePath { get; set; }
+        public int TeachingYears { get; set; }
         public List<ExperienceRowVM> Experiences { get; set; } = new();
-        public List<PrincipalPublicationRowVM> JournalPapers { get; set; } = new();
-        public List<PrincipalPublicationRowVM> ConferencePapers { get; set; } = new();
-        public List<PrincipalBookRowVM> Books { get; set; } = new();
-        public List<PrincipalExpertTalkRowVM> ExpertTalks { get; set; } = new();
+        public int MastersOngoing { get; set; }
+        public int MastersCompleted { get; set; }
+        public int PhDOngoing { get; set; }
+        public int PhDCompleted { get; set; }
+        public List<PublicationRowVM> Publications { get; set; } = new();
+        public int ConsultancyCount { get; set; }
+        public List<PatentRowVM> Patents { get; set; } = new();
+        public List<BookRowVM> Books { get; set; } = new();
+        public List<string> Trainings { get; set; } = new();
+        public List<string> Seminars { get; set; } = new();
+        public List<MembershipRowVM> Memberships { get; set; } = new();
+
+        // Principal-only extras (printed as the last two rows)
+        public List<string> ExpertTalks { get; set; } = new();
         public List<string> Achievements { get; set; } = new();
-        public List<string> Memberships { get; set; } = new();
     }
 
-    public class PrincipalPublicationRowVM
-    {
-        public int SrNo { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string? Venue { get; set; }
-        public string? Year { get; set; }
-        public string? DOI { get; set; }
-    }
 
-    public class PrincipalBookRowVM
-    {
-        public int SrNo { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string? Publisher { get; set; }
-        public string? ISBN { get; set; }
-        public string? University { get; set; }
-        public string? Branch { get; set; }
-        public string? Semester { get; set; }
-    }
 
-    public class PrincipalExpertTalkRowVM
-    {
-        public string? Year { get; set; }
-        public string Subject { get; set; } = string.Empty;
-        public string? Place { get; set; }
-        public string? Details { get; set; }
-    }
     // ── PER-DEPARTMENT BLOCK ────────────────────────────────
     public class DisclosureDeptVM
     {

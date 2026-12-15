@@ -163,109 +163,7 @@ namespace GECPatan.Admin.Services
             // Only the CURRENT ACTIVE principal. Children are filtered for soft-delete
             // inside the query, and the result is ordered so that if bad data ever has
             // two active rows, the pick is deterministic (latest joiner wins).
-            var activePrincipals = await _context.Principals
-                .AsNoTracking()
-                .AsSplitQuery()
-                .Where(p => p.IsActive && !p.IsDeleted)
-                .Include(p => p.Qualifications.Where(x => !x.IsDeleted).OrderBy(x => x.DisplayOrder))
-                .Include(p => p.Experiences.Where(x => !x.IsDeleted))
-                .Include(p => p.Publications.Where(x => !x.IsDeleted).OrderBy(x => x.DisplayOrder))
-                .Include(p => p.BookPublications.Where(x => !x.IsDeleted).OrderBy(x => x.DisplayOrder))
-                .Include(p => p.ExpertTalks.Where(x => !x.IsDeleted).OrderBy(x => x.DisplayOrder))
-                .Include(p => p.Achievements.Where(x => !x.IsDeleted).OrderBy(x => x.DisplayOrder))
-                .Include(p => p.Memberships.Where(x => !x.IsDeleted).OrderBy(x => x.DisplayOrder))
-                .OrderByDescending(p => p.DateOfJoiningInstitute)
-                .ThenByDescending(p => p.Id)
-                .ToListAsync();
-
-            if (activePrincipals.Count > 1)
-                vm.EmptyNarrativeWarnings.Add(
-                    $"{activePrincipals.Count} principals are marked active. Showing the latest joiner — please deactivate the others.");
-
-            var principal = activePrincipals.FirstOrDefault();
-
-            if (principal == null)
-            {
-                vm.EmptyNarrativeWarnings.Add("No active principal found.");
-            }
-            else
-            {
-                var exps = principal.Experiences.OrderBy(e => e.FromDate).ToList();
-                var firstStart = exps.Where(e => e.FromDate.HasValue).Min(e => e.FromDate);
-
-                var journals = principal.Publications.Where(p => p.Type == "Journal").ToList();
-                var confs = principal.Publications.Where(p => p.Type == "Conference").ToList();
-
-                int j = 1, c = 1, b = 1;
-
-                vm.Principal = new DisclosurePrincipalVM
-                {
-                    PrincipalId = principal.Id,
-                    Name = principal.Name,
-                    Designation = principal.Designation,
-                    Email = principal.Email,
-                    Contact = principal.Contact,
-                    PhotoPath = principal.PhotoPath,
-                    AreaOfInterest = principal.AreaOfInterest,
-                    DateOfJoiningInstitute = principal.DateOfJoiningInstitute?.ToString("dd MMM yyyy"),
-                    Qualifications = string.Join("; ", principal.Qualifications.Select(q =>
-                        q.Degree
-                        + (string.IsNullOrWhiteSpace(q.University) ? "" : $", {q.University}")
-                        + (string.IsNullOrWhiteSpace(q.Year) ? "" : $" ({q.Year})"))),
-                    ExperienceYears = firstStart.HasValue
-                        ? (int)((DateTime.Now - firstStart.Value).TotalDays / 365.25) : 0,
-
-                    Experiences = exps.Select(e => new ExperienceRowVM
-                    {
-                        Organization = string.Join(", ", new[] { e.Designation, e.Organization, e.Place }
-                            .Where(s => !string.IsNullOrWhiteSpace(s))),
-                        Period = $"{e.FromDate?.ToString("MMM yyyy") ?? "—"} to " +
-                                 $"{(e.ToDate.HasValue ? e.ToDate.Value.ToString("MMM yyyy") : "till date")}",
-                        Duration = FormatDuration(e.FromDate, e.ToDate)
-                    }).ToList(),
-
-                    JournalPapers = journals.Select(p => new PrincipalPublicationRowVM
-                    {
-                        SrNo = j++,
-                        Title = p.Title,
-                        Venue = p.JournalOrConference,
-                        Year = p.Year,
-                        DOI = p.DOI
-                    }).ToList(),
-                    ConferencePapers = confs.Select(p => new PrincipalPublicationRowVM
-                    {
-                        SrNo = c++,
-                        Title = p.Title,
-                        Venue = p.JournalOrConference,
-                        Year = p.Year,
-                        DOI = p.DOI
-                    }).ToList(),
-
-                    Books = principal.BookPublications.Select(x => new PrincipalBookRowVM
-                    {
-                        SrNo = b++,
-                        Title = x.Title,
-                        Publisher = x.Publisher,
-                        ISBN = x.ISBN,
-                        University = x.University,
-                        Branch = x.Branch,
-                        Semester = x.Semester
-                    }).ToList(),
-
-                    ExpertTalks = principal.ExpertTalks.Select(t => new PrincipalExpertTalkRowVM
-                    {
-                        Year = t.Year,
-                        Subject = t.Subject,
-                        Place = t.Place,
-                        Details = t.Details
-                    }).ToList(),
-
-                    Achievements = principal.Achievements.Select(a =>
-                        string.IsNullOrWhiteSpace(a.Year) ? a.AchievementText : $"{a.AchievementText} ({a.Year})").ToList(),
-                    Memberships = principal.Memberships.Select(m => m.MembershipText).ToList()
-                };
-            }
-
+            vm.Principal = await LoadActivePrincipalAsync(vm);
             // Dept-wise faculty
             foreach (var dept in depts)
             {
@@ -499,6 +397,127 @@ namespace GECPatan.Admin.Services
         }
 
         // ── HELPERS ───────────────────────────────────────────
+        // â”€â”€ ACTIVE PRINCIPAL (Mandatory Disclosure) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // Only the CURRENT ACTIVE principal is returned. Soft-deleted
+        // children are excluded inside the query.
+        private async Task<DisclosurePrincipalVM?> LoadActivePrincipalAsync(DisclosureDataVM vm)
+        {
+            var active = await _context.Principals
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(x => x.IsActive && !x.IsDeleted)
+                .Include(x => x.Qualifications.Where(c => !c.IsDeleted))
+                .Include(x => x.Experiences.Where(c => !c.IsDeleted))
+                .Include(x => x.Publications.Where(c => !c.IsDeleted).OrderBy(c => c.DisplayOrder))
+                .Include(x => x.BookPublications.Where(c => !c.IsDeleted).OrderBy(c => c.DisplayOrder))
+                .Include(x => x.ExpertTalks.Where(c => !c.IsDeleted).OrderBy(c => c.DisplayOrder))
+                .Include(x => x.Achievements.Where(c => !c.IsDeleted).OrderBy(c => c.DisplayOrder))
+                .Include(x => x.Memberships.Where(c => !c.IsDeleted).OrderBy(c => c.DisplayOrder))
+                .Include(x => x.ResearchGuidances.Where(c => !c.IsDeleted))
+                .Include(x => x.Consultancies.Where(c => !c.IsDeleted))
+                .Include(x => x.Patents.Where(c => !c.IsDeleted).OrderBy(c => c.DisplayOrder))
+                .Include(x => x.Trainings.Where(c => !c.IsDeleted))
+                .OrderByDescending(x => x.DateOfJoiningInstitute)
+                .ThenByDescending(x => x.Id)
+                .ToListAsync();
+
+            if (active.Count == 0)
+            {
+                vm.EmptyNarrativeWarnings.Add("No active principal found.");
+                return null;
+            }
+            if (active.Count > 1)
+                vm.EmptyNarrativeWarnings.Add(
+                    $"{active.Count} principals are marked active. Showing the latest joiner — please deactivate the others.");
+
+            var principal = active[0];
+            var exps = principal.Experiences.OrderBy(e => e.FromDate).ToList();
+            var start = exps.Where(e => e.FromDate.HasValue).Min(e => e.FromDate)
+                        ?? principal.DateOfJoiningInstitute;
+
+            int pubSr = 1, bookSr = 1;
+            var masters = principal.ResearchGuidances.FirstOrDefault(g => g.Level == "Masters");
+            var phd     = principal.ResearchGuidances.FirstOrDefault(g => g.Level == "PhD");
+
+            return new DisclosurePrincipalVM
+            {
+                PrincipalId = principal.Id,
+                Name = principal.Name,
+                Designation = principal.Designation ?? "Principal",
+                Email = principal.Email,
+                Contact = principal.Contact,
+                DateOfBirth = principal.DateOfBirth?.ToString("dd MMM yyyy"),
+                Qualifications = string.Join(", ", principal.Qualifications
+                    .OrderByDescending(q => q.Year).Select(q => q.Degree)),
+                Website = principal.Website,
+                AreaOfInterest = principal.AreaOfInterest,
+                ImagePath = principal.PhotoPath,
+                TeachingYears = start.HasValue
+                    ? (int)((DateTime.Now - start.Value).TotalDays / 365.25) : 0,
+
+                Experiences = exps.Select(e => new ExperienceRowVM
+                {
+                    Organization = string.Join(", ", new[] { e.Designation, e.Organization, e.Place }
+                        .Where(s => !string.IsNullOrWhiteSpace(s))),
+                    Period = $"{e.FromDate?.ToString("MMM yyyy") ?? "—"} to " +
+                             $"{(e.ToDate.HasValue ? e.ToDate.Value.ToString("MMM yyyy") : "till date")}",
+                    Duration = FormatDuration(e.FromDate, e.ToDate)
+                }).ToList(),
+
+                MastersOngoing = masters?.Ongoing ?? 0,
+                MastersCompleted = masters?.Completed ?? 0,
+                PhDOngoing = phd?.Ongoing ?? 0,
+                PhDCompleted = phd?.Completed ?? 0,
+
+                Publications = principal.Publications.Select(x => new PublicationRowVM
+                {
+                    SrNo = pubSr++,
+                    Title = x.Title,
+                    // legacy "Journal" rows are shown as International
+                    Type = x.Type == "Journal" ? "International" : x.Type,
+                    Journal = x.JournalOrConference,
+                    Year = x.Year,
+                    CoAuthors = x.CoAuthors
+                }).ToList(),
+
+                ConsultancyCount = principal.Consultancies.Count,
+
+                Patents = principal.Patents.Select(x => new PatentRowVM
+                {
+                    Title = x.Title,
+                    ApplicationNo = x.ApplicationNo,
+                    Status = x.Status
+                }).ToList(),
+
+                Books = principal.BookPublications.Select(x => new BookRowVM
+                {
+                    SrNo = bookSr++,
+                    Title = x.Title,
+                    Publisher = x.Publisher,
+                    Year = x.Year
+                }).ToList(),
+
+                Trainings = principal.Trainings
+                    .Where(x => x.TrainingType != "Seminar" && x.TrainingType != "Workshop")
+                    .Select(x => x.Title).ToList(),
+                Seminars = principal.Trainings
+                    .Where(x => x.TrainingType == "Seminar" || x.TrainingType == "Workshop")
+                    .Select(x => x.Title).ToList(),
+
+                Memberships = principal.Memberships.Select(x => new MembershipRowVM
+                {
+                    Community = x.MembershipText,
+                    MembershipType = x.MembershipType
+                }).ToList(),
+
+                ExpertTalks = principal.ExpertTalks.Select(x =>
+                    string.Join(" — ", new[] { x.Subject, x.Place, x.Year }
+                        .Where(s => !string.IsNullOrWhiteSpace(s)))).ToList(),
+
+                Achievements = principal.Achievements.Select(x =>
+                    string.IsNullOrWhiteSpace(x.Year) ? x.AchievementText : $"{x.AchievementText} ({x.Year})").ToList()
+            };
+        }
         private async Task AddNarrative(
             List<NarrativeSectionVM> list, string key)
         {

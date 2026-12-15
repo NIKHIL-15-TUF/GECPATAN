@@ -140,6 +140,10 @@ namespace GECPatan.Core.Data
 
         // ── CONTACT US ────────────────────────────────────
         public DbSet<ContactMessage> ContactMessages { get; set; }
+        public DbSet<PrincipalResearchGuidance> PrincipalResearchGuidances => Set<PrincipalResearchGuidance>();
+        public DbSet<PrincipalConsultancy> PrincipalConsultancies => Set<PrincipalConsultancy>();
+        public DbSet<PrincipalPatent> PrincipalPatents => Set<PrincipalPatent>();
+        public DbSet<PrincipalTraining> PrincipalTrainings => Set<PrincipalTraining>();
 
         // MODEL CREATING
         protected override void OnModelCreating(ModelBuilder modelBuilder)

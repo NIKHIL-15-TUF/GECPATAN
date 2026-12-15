@@ -1,0 +1,388 @@
+﻿@model GECPatan.Admin.Models.ViewModels.DisclosurePrincipalVM
+@*
+    Principal profile card - same layout as the Faculty card in Preview.cshtml,
+    but a SEPARATE view/model. Row numbers are automatic (@(++n)).
+    NOTE: no "Subjects at UG / PG Level" rows for the Principal.
+*@
+@{
+    var f = Model;
+    int n = 0;
+}
+
+<div style="border:1px solid #999;margin:16px 0;page-break-inside:avoid;">
+    <table class="disc-table mb-0" style="font-size:10.5pt;">
+        <colgroup>
+            <col style="width:30px;" />
+            <col style="width:180px;" />
+            <col />
+        </colgroup>
+        <tbody>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Name</td>
+                <td>
+                    <div style="display:flex;justify-content:space-between;">
+                        <strong>@f.Name</strong>
+                        @if (!string.IsNullOrEmpty(f.ImagePath))
+                        {
+                            <img src="@f.ImagePath"
+                                 style="width:70px;height:85px;object-fit:cover;border:1px solid #ccc;" />
+                        }
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Post</td>
+                <td>@f.Designation</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Email</td>
+                <td>@(f.Email ?? "—")</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Date of Birth</td>
+                <td>@(f.DateOfBirth ?? "—")</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Educational Qualification</td>
+                <td>@(string.IsNullOrEmpty(f.Qualifications) ? "—" : f.Qualifications)</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Webpage</td>
+                <td>@(f.Website ?? "—")</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Work Experience</td>
+                <td>
+                    <table class="disc-table mb-2" style="font-size:10pt;">
+                        <tr><td style="width:100px;">Teaching</td><td>@f.TeachingYears Years</td></tr>
+                        <tr><td>Research</td><td>—</td></tr>
+                        <tr><td>Industry</td><td>—</td></tr>
+                        <tr><td>Others</td><td>—</td></tr>
+                    </table>
+                    @if (f.Experiences.Any())
+                    {
+                        <strong>Details:</strong>
+                        <table class="disc-table mt-1" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Institute</th><th>Period</th><th>Experience</th></tr>
+                            </thead>
+                            <tbody>
+                                @{ int esr = 1; }
+                                @foreach (var e in f.Experiences)
+                                {
+                                    <tr>
+                                        <td>@esr</td>
+                                        <td>@e.Organization</td>
+                                        <td>@e.Period</td>
+                                        <td>@e.Duration</td>
+                                    </tr>
+                                    esr++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Area of Specializations</td>
+                <td>@(f.AreaOfInterest ?? "—")</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Research Guidance</td>
+                <td>
+                    <table class="disc-table" style="font-size:10pt;">
+                        <thead>
+                            <tr><th></th><th>Ongoing</th><th>Completed</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Master's Degree</td>
+                                <td>@f.MastersOngoing</td>
+                                <td>@f.MastersCompleted</td>
+                            </tr>
+                            <tr>
+                                <td>Ph.D.</td>
+                                <td>@f.PhDOngoing</td>
+                                <td>@f.PhDCompleted</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Research Papers Published</td>
+                <td>
+                    @{
+                        var intl = f.Publications.Where(p => p.Type == "International").ToList();
+                        var natl = f.Publications.Where(p => p.Type == "National").ToList();
+                        var conf = f.Publications.Where(p => p.Type == "Conference").ToList();
+                    }
+                    <table class="disc-table mb-2" style="font-size:10pt;">
+                        <thead>
+                            <tr><th>Category</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>National Journals</td><td>@natl.Count</td></tr>
+                            <tr><td>International Journals</td><td>@intl.Count</td></tr>
+                            <tr><td>Conferences</td><td>@conf.Count</td></tr>
+                        </tbody>
+                    </table>
+                    @if (intl.Any())
+                    {
+                        <strong>Published in International Journal</strong>
+                        <table class="disc-table mt-1" style="font-size:9.5pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Paper Title</th><th>Journal</th><th>Year</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in intl)
+                                {
+                                    <tr>
+                                        <td>@p.SrNo</td>
+                                        <td>
+                                            @p.Title
+                                            @if (!string.IsNullOrEmpty(p.CoAuthors))
+                                            {
+                                                <br />
+                                                <small class="text-muted">Co-Authors: @p.CoAuthors</small>
+                                            }
+                                        </td>
+                                        <td>@(p.Journal ?? "—")</td>
+                                        <td>@(p.Year ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    @if (natl.Any())
+                    {
+                        <strong>Published in National Journal</strong>
+                        <table class="disc-table mt-1" style="font-size:9.5pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Paper Title</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in natl)
+                                {
+                                    <tr><td>@p.SrNo</td><td>@p.Title</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    @if (conf.Any())
+                    {
+                        <strong>Conference Papers</strong>
+                        <table class="disc-table mt-1" style="font-size:9.5pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Paper Title</th><th>Conference</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in conf)
+                                {
+                                    <tr>
+                                        <td>@p.SrNo</td>
+                                        <td>@p.Title</td>
+                                        <td>@(p.Journal ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">No. of Consultancy Projects</td>
+                <td>@f.ConsultancyCount</td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Patents</td>
+                <td>
+                    @if (f.Patents.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Title</th><th>Application No.</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in f.Patents)
+                                {
+                                    <tr>
+                                        <td>@p.Title</td>
+                                        <td>@(p.ApplicationNo ?? "—")</td>
+                                        <td>@p.Status</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else { <span>—</span> }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Books Published</td>
+                <td>
+                    @if (f.Books.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Title</th><th>Publisher</th><th>Year</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var b in f.Books)
+                                {
+                                    <tr>
+                                        <td>@b.SrNo</td>
+                                        <td>@b.Title</td>
+                                        <td>@(b.Publisher ?? "—")</td>
+                                        <td>@(b.Year ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <tr><td>Sr. No.</td><td>Title</td><td>Publisher</td><td>Year</td></tr>
+                            <tr><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                        </table>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Training</td>
+                <td>
+                    @if (f.Trainings.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Training Title</th></tr>
+                            </thead>
+                            <tbody>
+                                @{ int tsr = 1; }
+                                @foreach (var t in f.Trainings)
+                                {
+                                    <tr><td>@tsr</td><td>@t</td></tr>
+                                    tsr++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else { <span>—</span> }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Seminars / Workshops</td>
+                <td>
+                    @if (f.Seminars.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Title</th></tr>
+                            </thead>
+                            <tbody>
+                                @{ int ssr = 1; }
+                                @foreach (var s in f.Seminars)
+                                {
+                                    <tr><td>@ssr</td><td>@s</td></tr>
+                                    ssr++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else { <span>—</span> }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Membership</td>
+                <td>
+                    @if (f.Memberships.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Community / Body</th><th>Type</th></tr>
+                            </thead>
+                            <tbody>
+                                @{ int msr = 1; }
+                                @foreach (var m in f.Memberships)
+                                {
+                                    <tr>
+                                        <td>@msr</td>
+                                        <td>@m.Community</td>
+                                        <td>@m.MembershipType</td>
+                                    </tr>
+                                    msr++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else { <span>—</span> }
+                </td>
+            </tr>
+
+            @* -- Principal-only rows -- *@
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Expert Talks / Guest Lectures</td>
+                <td>
+                    @if (f.ExpertTalks.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Details</th></tr>
+                            </thead>
+                            <tbody>
+                                @{ int xsr = 1; }
+                                @foreach (var x in f.ExpertTalks)
+                                {
+                                    <tr><td>@xsr</td><td>@x</td></tr>
+                                    xsr++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else { <span>—</span> }
+                </td>
+            </tr>
+            <tr>
+                <td class="text-center font-weight-bold">@(++n)</td>
+                <td class="font-weight-bold">Achievements</td>
+                <td>
+                    @if (f.Achievements.Any())
+                    {
+                        <table class="disc-table" style="font-size:10pt;">
+                            <thead>
+                                <tr><th>Sr.</th><th>Achievement</th></tr>
+                            </thead>
+                            <tbody>
+                                @{ int asr = 1; }
+                                @foreach (var a in f.Achievements)
+                                {
+                                    <tr><td>@asr</td><td>@a</td></tr>
+                                    asr++;
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else { <span>—</span> }
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

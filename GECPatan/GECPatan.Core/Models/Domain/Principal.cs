@@ -38,6 +38,12 @@ namespace GECPatan.Core.Models.Domain
         // Date joined current department
         public DateTime? DateOfJoiningDept { get; set; }
 
+        // Added for Mandatory Disclosure (same as Faculty profile)
+        public DateTime? DateOfBirth { get; set; }
+
+        [MaxLength(300)]
+        public string? Website { get; set; }
+
         // Only ONE principal is active at a time
         public bool IsActive { get; set; } = true;
 
@@ -55,6 +61,10 @@ namespace GECPatan.Core.Models.Domain
         public ICollection<PrincipalExpertTalk> ExpertTalks { get; set; } = new List<PrincipalExpertTalk>();
         public ICollection<PrincipalAchievement> Achievements { get; set; } = new List<PrincipalAchievement>();
         public ICollection<PrincipalMembership> Memberships { get; set; } = new List<PrincipalMembership>();
+        public ICollection<PrincipalResearchGuidance> ResearchGuidances { get; set; } = new List<PrincipalResearchGuidance>();
+        public ICollection<PrincipalConsultancy> Consultancies { get; set; } = new List<PrincipalConsultancy>();
+        public ICollection<PrincipalPatent> Patents { get; set; } = new List<PrincipalPatent>();
+        public ICollection<PrincipalTraining> Trainings { get; set; } = new List<PrincipalTraining>();
     }
 
     // =============================================
@@ -129,7 +139,10 @@ namespace GECPatan.Core.Models.Domain
 
         // "Journal" or "Conference"
         [MaxLength(20)]
-        public string Type { get; set; } = "Journal";
+        public string Type { get; set; } = "International";   // National / International / Conference
+
+        [MaxLength(500)]
+        public string? CoAuthors { get; set; }
 
         [MaxLength(200)]
         public string? DOI { get; set; }
@@ -173,6 +186,9 @@ namespace GECPatan.Core.Models.Domain
         public string? Publisher { get; set; }
 
         public string? ContentTopics { get; set; }
+
+        [MaxLength(10)]
+        public string? Year { get; set; }
 
         public int DisplayOrder { get; set; } = 0;
     }
@@ -236,6 +252,107 @@ namespace GECPatan.Core.Models.Domain
         [Required]
         public string MembershipText { get; set; } = string.Empty;
 
+        // Member / Life Member / Fellow
+        [MaxLength(50)]
+        public string MembershipType { get; set; } = "Member";
+
         public int DisplayOrder { get; set; } = 0;
+    }
+
+    // =============================================
+    // RESEARCH GUIDANCE (Masters / PhD)
+    // =============================================
+    public class PrincipalResearchGuidance : BaseEntity
+    {
+        public int Id { get; set; }
+        public int PrincipalId { get; set; }
+
+        [ForeignKey("PrincipalId")]
+        public Principal? Principal { get; set; }
+
+        // Masters / PhD
+        [MaxLength(20)]
+        public string Level { get; set; } = "Masters";
+
+        public int Ongoing { get; set; } = 0;
+        public int Completed { get; set; } = 0;
+    }
+
+    // =============================================
+    // CONSULTANCY PROJECTS
+    // =============================================
+    public class PrincipalConsultancy : BaseEntity
+    {
+        public int Id { get; set; }
+        public int PrincipalId { get; set; }
+
+        [ForeignKey("PrincipalId")]
+        public Principal? Principal { get; set; }
+
+        [Required, MaxLength(400)]
+        public string Title { get; set; } = string.Empty;
+
+        [MaxLength(300)]
+        public string? Client { get; set; }
+
+        [MaxLength(10)]
+        public string? Year { get; set; }
+
+        [MaxLength(100)]
+        public string? Amount { get; set; }
+
+        public int DisplayOrder { get; set; } = 0;
+    }
+
+    // =============================================
+    // PATENTS
+    // =============================================
+    public class PrincipalPatent : BaseEntity
+    {
+        public int Id { get; set; }
+        public int PrincipalId { get; set; }
+
+        [ForeignKey("PrincipalId")]
+        public Principal? Principal { get; set; }
+
+        [Required, MaxLength(400)]
+        public string Title { get; set; } = string.Empty;
+
+        [MaxLength(100)]
+        public string? ApplicationNo { get; set; }
+
+        [MaxLength(10)]
+        public string? GrantedYear { get; set; }
+
+        // Filed / Published / Granted
+        [MaxLength(50)]
+        public string Status { get; set; } = "Filed";
+
+        public int DisplayOrder { get; set; } = 0;
+    }
+
+    // =============================================
+    // TRAININGS / SEMINARS / WORKSHOPS
+    // =============================================
+    public class PrincipalTraining : BaseEntity
+    {
+        public int Id { get; set; }
+        public int PrincipalId { get; set; }
+
+        [ForeignKey("PrincipalId")]
+        public Principal? Principal { get; set; }
+
+        [Required, MaxLength(300)]
+        public string Title { get; set; } = string.Empty;
+
+        // Training / Seminar / Workshop
+        [MaxLength(100)]
+        public string? TrainingType { get; set; }
+
+        [MaxLength(300)]
+        public string? OrganizedBy { get; set; }
+
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
     }
 }

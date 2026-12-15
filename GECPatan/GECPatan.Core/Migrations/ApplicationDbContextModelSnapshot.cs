@@ -4245,6 +4245,9 @@ namespace GECPatan.Core.Migrations
                     b.Property<long>("CreatedDateInt")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("DateOfBirth")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("DateOfJoiningDept")
                         .HasColumnType("datetime2");
 
@@ -4291,6 +4294,10 @@ namespace GECPatan.Core.Migrations
 
                     b.Property<long?>("UpdatedDateInt")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.HasKey("Id");
 
@@ -4414,11 +4421,74 @@ namespace GECPatan.Core.Migrations
                     b.Property<long?>("UpdatedDateInt")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Year")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PrincipalId");
 
                     b.ToTable("PrincipalBookPublications");
+                });
+
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalConsultancy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Amount")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Client")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("CreatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PrincipalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Year")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrincipalId");
+
+                    b.ToTable("PrincipalConsultancies");
                 });
 
             modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalExperience", b =>
@@ -4567,6 +4637,11 @@ namespace GECPatan.Core.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("MembershipType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int>("PrincipalId")
                         .HasColumnType("int");
 
@@ -4586,6 +4661,66 @@ namespace GECPatan.Core.Migrations
                     b.ToTable("PrincipalMemberships");
                 });
 
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalPatent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("CreatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GrantedYear")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PrincipalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrincipalId");
+
+                    b.ToTable("PrincipalPatents");
+                });
+
             modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalPublication", b =>
                 {
                     b.Property<int>("Id")
@@ -4593,6 +4728,10 @@ namespace GECPatan.Core.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CoAuthors")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("nvarchar(max)");
@@ -4706,6 +4845,114 @@ namespace GECPatan.Core.Migrations
                     b.HasIndex("PrincipalId");
 
                     b.ToTable("PrincipalQualifications");
+                });
+
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalResearchGuidance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Completed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("CreatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Ongoing")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PrincipalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrincipalId");
+
+                    b.ToTable("PrincipalResearchGuidances");
+                });
+
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalTraining", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("CreatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OrganizedBy")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("PrincipalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("ToDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TrainingType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("UpdatedDateInt")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrincipalId");
+
+                    b.ToTable("PrincipalTrainings");
                 });
 
             modelBuilder.Entity("GECPatan.Core.Models.Domain.ProgramIntake", b =>
@@ -6209,6 +6456,17 @@ namespace GECPatan.Core.Migrations
                     b.Navigation("Principal");
                 });
 
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalConsultancy", b =>
+                {
+                    b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
+                        .WithMany("Consultancies")
+                        .HasForeignKey("PrincipalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Principal");
+                });
+
             modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalExperience", b =>
                 {
                     b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
@@ -6242,6 +6500,17 @@ namespace GECPatan.Core.Migrations
                     b.Navigation("Principal");
                 });
 
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalPatent", b =>
+                {
+                    b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
+                        .WithMany("Patents")
+                        .HasForeignKey("PrincipalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Principal");
+                });
+
             modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalPublication", b =>
                 {
                     b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
@@ -6257,6 +6526,28 @@ namespace GECPatan.Core.Migrations
                 {
                     b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
                         .WithMany("Qualifications")
+                        .HasForeignKey("PrincipalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Principal");
+                });
+
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalResearchGuidance", b =>
+                {
+                    b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
+                        .WithMany("ResearchGuidances")
+                        .HasForeignKey("PrincipalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Principal");
+                });
+
+            modelBuilder.Entity("GECPatan.Core.Models.Domain.PrincipalTraining", b =>
+                {
+                    b.HasOne("GECPatan.Core.Models.Domain.Principal", "Principal")
+                        .WithMany("Trainings")
                         .HasForeignKey("PrincipalId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -6471,15 +6762,23 @@ namespace GECPatan.Core.Migrations
 
                     b.Navigation("BookPublications");
 
+                    b.Navigation("Consultancies");
+
                     b.Navigation("Experiences");
 
                     b.Navigation("ExpertTalks");
 
                     b.Navigation("Memberships");
 
+                    b.Navigation("Patents");
+
                     b.Navigation("Publications");
 
                     b.Navigation("Qualifications");
+
+                    b.Navigation("ResearchGuidances");
+
+                    b.Navigation("Trainings");
                 });
 
             modelBuilder.Entity("GECPatan.Core.Models.Domain.StudentClub", b =>
