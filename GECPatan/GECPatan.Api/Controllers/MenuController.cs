@@ -39,7 +39,7 @@ namespace GECPatan.Api.Controllers
             string menuType)
         {
             var allItems = await _context.MenuItems
-                .Where(m => m.MenuType == menuType && m.IsVisible)
+                .Where(m => m.MenuType == menuType && m.IsVisible && !m.IsDeleted)
                 .OrderBy(m => m.Position)
                 .ToListAsync();
 

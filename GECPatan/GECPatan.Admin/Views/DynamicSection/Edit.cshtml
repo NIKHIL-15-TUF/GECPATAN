@@ -17,6 +17,11 @@
  
             <form asp-action="Edit" asp-route-id="@Model.Id"
                   method="post" enctype="multipart/form-data">
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="SectionType" />
+                <input type="hidden" asp-for="PageType" />
+                <input type="hidden" asp-for="PageId" />
  
                 <div class="card-body">
                     @if (!ViewData.ModelState.IsValid)
@@ -54,8 +59,7 @@
                     }
  
                     <!-- PDF -->
-                    @if (Model.SectionType == SectionType.PDFViewer ||
-                                             Model.SectionType == SectionType.PDFDownload)
+                    @if (Model.SectionType == SectionType.PDFViewer)
                     {
                         <div class="form-group">
                             <label class="font-weight-bold">PDF File</label>

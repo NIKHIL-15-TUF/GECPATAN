@@ -31,7 +31,7 @@ namespace GECPatan.Web.Models
         public List<ClubImageDTO> Images { get; set; } = new();
         public List<ClubMemberDTO> Members { get; set; } = new();
         public List<string> SubObjectives { get; set; } = new();
-        public List<DynamicSectionDTO> DynamicSections { get; set; } = new();
+        public List<DynamicSectionViewModel> DynamicSections { get; set; } = new();
 
         public List<ActivityDTO> Activities { get; set; } = new();
     }

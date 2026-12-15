@@ -53,6 +53,6 @@ namespace GECPatan.Web.Models
         // and the Activities tab won't render.
         public List<ActivityDTO> Activities { get; set; } = new();
 
-        public List<DynamicSectionDTO> DynamicSections { get; set; } = new();
+        public List<DynamicSectionViewModel> DynamicSections { get; set; } = new();
     }
 }

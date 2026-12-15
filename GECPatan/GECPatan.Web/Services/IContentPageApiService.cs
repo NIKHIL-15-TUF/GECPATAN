@@ -1,4 +1,6 @@
 ﻿using System.Text.Json;
+using GECPatan.Web.Models;
+using GECPatan.Web.Models.Dtos;
 using GECPatan.Web.Models.ViewModels;
 
 namespace GECPatan.Web.Services
@@ -50,27 +52,26 @@ namespace GECPatan.Web.Services
                         Caption = i.Caption,
                         DisplayOrder = i.DisplayOrder
                     }).ToList(),
-                DynamicSections = dto.DynamicSections
-                    .OrderBy(s => s.DisplayOrder)
-                    .Select(s => new ContentPageDynamicSectionVM
+                DynamicSections = DynamicSectionMapper.ToViewModels(
+                    dto.DynamicSections.Select(s => new DynamicSectionDTO
                     {
                         Id = s.Id,
                         Title = s.Title,
                         SectionType = s.SectionType,
                         HtmlContent = s.HtmlContent,
-                        FilePath = string.IsNullOrEmpty(s.FilePath) ? null : ResolveApiFileUrl(s.FilePath),
+                        FilePath = s.FilePath,
                         FileName = s.FileName,
+                        ExternalUrl = s.ExternalUrl,
                         DisplayOrder = s.DisplayOrder,
-                        Files = s.Files
-                            .OrderBy(f => f.DisplayOrder)
-                            .Select(f => new ContentPageDynamicSectionFileVM
-                            {
-                                FilePath = ResolveApiFileUrl(f.FilePath),
-                                Title = f.Title,
-                                FileType = f.FileType,
-                                DisplayOrder = f.DisplayOrder
-                            }).ToList()
-                    }).ToList()
+                        Files = s.Files.Select(f => new DynamicSectionFileDTO
+                        {
+                            FilePath = f.FilePath,
+                            Title = f.Title,
+                            FileType = f.FileType,
+                            DisplayOrder = f.DisplayOrder
+                        }).ToList()
+                    }),
+                    _http.BaseAddress?.ToString().TrimEnd('/'))
             };
         }
 
@@ -120,6 +121,7 @@ namespace GECPatan.Web.Services
         public string? HtmlContent { get; set; }
         public string? FilePath { get; set; }
         public string? FileName { get; set; }
+        public string? ExternalUrl { get; set; }
         public int DisplayOrder { get; set; }
         public List<DynamicSectionFileApiDTO> Files { get; set; } = new();
     }

@@ -7,8 +7,7 @@ namespace GECPatan.Core.Models.Domain
     public enum SectionType
     {
         RichText = 1,       // TinyMCE editor
-        PDFViewer = 2,      // Inline PDF viewer
-        PDFDownload = 3,    // Download button
+        PDFViewer = 2,      // Inline PDF viewe
         ImageGallery = 4,   // Multiple images
         FileList = 5,       // Multiple downloadable files
         Table = 6,          // HTML table

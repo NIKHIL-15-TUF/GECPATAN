@@ -1,0 +1,32 @@
+﻿@* Downloadable files, styled like the site's Time Table list (client_logos3 + fabig icons).
+   PDFs open in the shared PDF popup (see _DynamicSectionAssets); other files download.
+   Without JavaScript the PDF link simply opens in a new tab.
+   Model: IEnumerable<DynamicSectionFileViewModel> *@
+@model IEnumerable<GECPatan.Web.Models.DynamicSectionFileViewModel>
+
+@if (Model.Any())
+{
+    <div class="client_logos3 animate fadeIn" data-anim-type="fadeIn" data-anim-delay="300">
+        <ul>
+            @foreach (var file in Model)
+            {
+                <li class="minheight">
+                    @if (file.IsPdf)
+                    {
+                        <a href="@file.Url" target="_blank" rel="noopener" data-dyn-pdf="@file.Url" data-title="@file.Title">
+                            <i class="fa @file.IconClass fabig" aria-hidden="true"></i>
+                            @file.Title
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="@file.Url" target="_blank" rel="noopener" download>
+                            <i class="fa @file.IconClass fabig" aria-hidden="true"></i>
+                            @file.Title
+                        </a>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}

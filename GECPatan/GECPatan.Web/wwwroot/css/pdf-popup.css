@@ -1,0 +1,97 @@
+/* Dark full-screen overlay */
+.popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    z-index: 99999;
+    overflow-y: auto;
+    padding: 35px 20px;
+    box-sizing: border-box;
+}
+
+    .popup.is-open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Centered white modal box */
+    .popup .wrapper {
+        position: relative;
+        background: #ffffff;
+        width: 62%;
+        max-width: 1140px;
+        margin: auto;
+        padding: 24px 25px;
+        border-radius: 0;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+        box-sizing: border-box;
+    }
+
+    /* Document / modal heading */
+    .popup #newsname {
+        margin: 0 0 18px 0;
+        padding: 0;
+        font-family: 'Open Sans', 'Roboto', Arial, sans-serif;
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1.3;
+        color: #555555;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+
+    /* Orange circular close button overlapping top-right corner */
+    .popup .popup-btn-close {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background-color: #f59d24;
+        color: #ffffff;
+        font-family: Arial, sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 28px;
+        text-align: center;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        user-select: none;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+        z-index: 10;
+    }
+
+        .popup .popup-btn-close:hover {
+            background-color: #e08912;
+            transform: scale(1.06);
+        }
+
+/* PDF container */
+#pdfreader {
+    width: 100%;
+    height: 600px;
+    max-height: 75vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+    /* Auto-height when showing faculty details instead of a PDF */
+    #pdfreader.faculty-mode {
+        height: auto;
+        min-height: 200px;
+        max-height: 75vh;
+    }
+
+@media (max-width: 991px) {
+    .popup .wrapper {
+        width: 92%;
+        padding: 18px;
+    }
+
+    .popup #newsname {
+        font-size: 19px;
+    }
+}

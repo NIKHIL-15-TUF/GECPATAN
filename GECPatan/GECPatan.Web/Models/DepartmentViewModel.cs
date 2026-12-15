@@ -39,7 +39,7 @@ namespace GECPatan.Web.Models
         // Extra content the API exposes generically. Not present in the old view,
         // but wired up so any Mandatory-Disclosure-style section can render without
         // needing a new hardcoded tab every time.
-        public List<DynamicSectionDTO> DynamicSections { get; set; } = new();
+        public List<DynamicSectionViewModel> DynamicSections { get; set; } = new();
 
         // NOTE: Academic Calendar, Achievements and Newsletter have no corresponding
         // API endpoints yet on DepartmentsController. Their tabs are omitted below

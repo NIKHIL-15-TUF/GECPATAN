@@ -48,6 +48,7 @@
     <link href="@Url.Content("~/js/tabs2/detached2.css")" rel="stylesheet" />
     <link rel="stylesheet" type="text/css" href="@Url.Content("~/js/accordion/style.css")" />
 
+    <link rel="stylesheet" href="@Url.Content("~/css/pdf-popup.css")" type="text/css" />
     @RenderSection("styles", required: false)
 
     <link rel="stylesheet" href="@Url.Content("~/css/custom.css")" type="text/css" />
@@ -118,82 +119,8 @@
     <script type="text/javascript" src="@Url.Content("~/js/custom.js")"></script>
     <script src="@Url.Content("~/js/tab-hash.js")"></script>
 
-    <div id="globalPdfOverlay" class="popup-overlay" style="display:none;"></div>
-    <div id="globalPdfPopup" class="popup-box" style="display:none;">
-        <div class="popup-close" onclick="closePdfPopup()">&times;</div>
-        <div id="globalPdfReader"></div>
-    </div>
-
-    <style>
-            .popup-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.8);
-                z-index: 99998;
-            }
-
-            .popup-box {
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                width: 85%;
-                height: 90%;
-                background: #fff;
-                z-index: 99999;
-                padding: 5px;
-                border-radius: 8px;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            }
-
-            .popup-close {
-                position: absolute;
-                top: -15px;
-                right: -15px;
-                background: #ff0000;
-                color: white;
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                text-align: center;
-                line-height: 32px;
-                cursor: pointer;
-                font-weight: bold;
-                font-family: sans-serif;
-                box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-                z-index: 100000;
-            }
-
-            #globalPdfReader {
-                width: 100%;
-                height: 100%;
-            }
-    </style>
-
+    <partial name="_PdfPopup" />
     <script src="@Url.Content("~/js/pdfobject/pdfobject.min.js")"></script>
-
-    <script>
-            function openPdfPopup(pdfPath) {
-                if (!pdfPath) { alert("No file path provided"); return; }
-                jQuery('#globalPdfOverlay').fadeIn(200);
-                jQuery('#globalPdfPopup').fadeIn(200);
-                if (typeof PDFObject !== 'undefined') {
-                    PDFObject.embed(pdfPath, "#globalPdfReader");
-                } else {
-                    jQuery("#globalPdfReader").html('<iframe src="' + pdfPath + '" style="width:100%; height:100%; border:none;"></iframe>');
-                }
-            }
-            function closePdfPopup() {
-                jQuery('#globalPdfPopup').fadeOut(200);
-                jQuery('#globalPdfOverlay').fadeOut(200);
-                jQuery('#globalPdfReader').empty();
-            }
-            jQuery(document).ready(function($) {
-                $('#globalPdfOverlay').on('click', function() { closePdfPopup(); });
-            });
-    </script>
+    <script src="@Url.Content("~/js/pdf-popup.js")"></script>
 </body>
 </html>

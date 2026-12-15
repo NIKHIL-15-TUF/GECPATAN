@@ -5,7 +5,7 @@
     var pageType = (PageType)ViewBag.PageType;
     var pageId = (int)ViewBag.PageId;
 }
- 
+
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -14,17 +14,17 @@
                     <i class="fas fa-plus mr-2"></i>Add New Section
                 </h3>
             </div>
- 
+
             <form asp-action="Create" method="post" enctype="multipart/form-data" id="sectionForm">
                 <input type="hidden" asp-for="PageType" />
                 <input type="hidden" asp-for="PageId" />
- 
+
                 <div class="card-body">
                     @if (!ViewData.ModelState.IsValid)
                     {
                         <div class="alert alert-danger">@Html.ValidationSummary(false)</div>
                     }
- 
+
                     <!-- Title -->
                     <div class="form-group">
                         <label asp-for="Title" class="font-weight-bold"></label>
@@ -32,7 +32,7 @@
                                placeholder="e.g. Syllabus, Lab Manual, Notice Board..." />
                         <span asp-validation-for="Title" class="text-danger small"></span>
                     </div>
- 
+
                     <!-- Section Type -->
                     <div class="form-group">
                         <label class="font-weight-bold">Section Type</label>
@@ -44,7 +44,7 @@
                         </select>
                         <small class="text-muted" id="typeHint"></small>
                     </div>
- 
+
                     <!-- RICHTEXT fields -->
                     <div id="fields-richtext" class="section-fields">
                         <div class="form-group">
@@ -54,7 +54,7 @@
                                       placeholder="Enter content here..."></textarea>
                         </div>
                     </div>
- 
+
                     <!-- TABLE fields -->
                     <div id="fields-table" class="section-fields d-none">
                         <div class="form-group">
@@ -65,7 +65,7 @@
                             <small class="text-muted">Enter a valid HTML table.</small>
                         </div>
                     </div>
- 
+
                     <!-- PDF fields -->
                     <div id="fields-pdf" class="section-fields d-none">
                         <div class="form-group">
@@ -80,7 +80,7 @@
                             </div>
                         </div>
                     </div>
- 
+
                     <!-- GALLERY fields -->
                     <div id="fields-gallery" class="section-fields d-none">
                         <div class="form-group">
@@ -97,7 +97,7 @@
                             <small class="text-muted">Hold Ctrl to select multiple images.</small>
                         </div>
                     </div>
- 
+
                     <!-- FILELIST fields -->
                     <div id="fields-filelist" class="section-fields d-none">
                         <div class="form-group">
@@ -135,12 +135,12 @@
                         </div>
                     </div>
                 </div>
- 
+
                 <div class="card-footer d-flex justify-content-between">
                     <a asp-action="Index"
-                           asp-route-pageType="@pageType"
-                           asp-route-pageId="@pageId"
-                           class="btn btn-secondary">
+                       asp-route-pageType="@pageType"
+                       asp-route-pageId="@pageId"
+                       class="btn btn-secondary">
                         <i class="fas fa-arrow-left mr-2"></i>Cancel
                     </a>
                     <button type="submit" class="btn btn-primary">
@@ -150,7 +150,7 @@
             </form>
         </div>
     </div>
- 
+
     <!-- Type Guide -->
     <div class="col-md-4">
         <div class="card">
@@ -168,10 +168,6 @@
                     <li class="list-group-item">
                         <span class="badge badge-danger mr-2">PDF Viewer</span>
                         <small>PDF shown inline on the page</small>
-                    </li>
-                    <li class="list-group-item">
-                        <span class="badge badge-warning mr-2">PDF Download</span>
-                        <small>Download button for a PDF file</small>
                     </li>
                     <li class="list-group-item">
                         <span class="badge badge-success mr-2">Image Gallery</span>
@@ -194,75 +190,73 @@
         </div>
     </div>
 </div>
- 
+
 @section Scripts {
     <!-- TinyMCE -->
     <script src="https://cdn.tiny.cloud/1/18c5arljshkibt2xb5jfkdlmr3uosv3lagdiujmk5c9jlv49/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
     <script>
         let tinyMceInitialized = false;
- 
+
         const hints = {
-        '1': 'Use the editor to format text, add headings, links, bullet points.',
-        '2': 'Upload a PDF file that will be shown inline on the page.',
-        '3': 'Upload a PDF file. A download button will be shown.',
-        '4': 'Upload multiple images. They will be displayed as a gallery.',
-        '5': 'Upload multiple files. They will be shown as a download list.',
-        '6': 'Enter an HTML table. Use Bootstrap classes for styling.',
-        '7': 'Enter an external website URL. It will open in a new tab.'
+            '1': 'Use the editor to format text, add headings, links, bullet points.',
+            '2': 'Upload a PDF file that will be shown inline on the page.',
+            '3': 'Upload a PDF file. A download button will be shown.',
+            '4': 'Upload multiple images. They will be displayed as a gallery.',
+            '5': 'Upload multiple files. They will be shown as a download list.',
+            '6': 'Enter an HTML table. Use Bootstrap classes for styling.',
+            '7': 'Enter an external website URL. It will open in a new tab.'
         };
- 
+
         function showTypeFields(val) {
             document.querySelectorAll('.section-fields').forEach(el => el.classList.add('d-none'));
             document.getElementById('typeHint').textContent = hints[val] || '';
- 
-            if (val === '1') {
-            document.getElementById('fields-richtext').classList.remove('d-none');
-            if (!tinyMceInitialized) {
-            tinymce.init({
-            selector: '#richTextEditor',
-            plugins: 'link lists table image code',
-            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code',
-            height: 350,
-            menubar: false,
-            promotion: false,
-            branding: false
-            });
-            tinyMceInitialized = true;
-            }
-            } else if (val === '6') {
-            document.getElementById('fields-table').classList.remove('d-none');
-            } else if (val === '2' || val === '3') {
-            document.getElementById('fields-pdf').classList.remove('d-none');
+
+            if (val === '1'|| val === '6') {
+                document.getElementById('fields-richtext').classList.remove('d-none');
+                if (!tinyMceInitialized) {
+                    tinymce.init({
+                        selector: '#richTextEditor',
+                        plugins: 'link lists table image code',
+                        toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image table | code',
+                        height: 350,
+                        menubar: false,
+                        promotion: false,
+                        branding: false
+                    });
+                    tinyMceInitialized = true;
+                }
+            } else if (val === '2') {
+                document.getElementById('fields-pdf').classList.remove('d-none');
             } else if (val === '4') {
-            document.getElementById('fields-gallery').classList.remove('d-none');
+                document.getElementById('fields-gallery').classList.remove('d-none');
             } else if (val === '5') {
-            document.getElementById('fields-filelist').classList.remove('d-none');
+                document.getElementById('fields-filelist').classList.remove('d-none');
             } else if (val === '7') {
-            document.getElementById('fields-external-link').classList.remove('d-none');
+                document.getElementById('fields-external-link').classList.remove('d-none');
             }
         }
- 
+
         function updateLabel(input) {
-        const label = input.nextElementSibling;
-        if (input.files.length > 1) {
-        label.textContent = input.files.length + ' files selected';
-        } else if (input.files.length === 1) {
-        label.textContent = input.files[0].name;
+            const label = input.nextElementSibling;
+            if (input.files.length > 1) {
+                label.textContent = input.files.length + ' files selected';
+            } else if (input.files.length === 1) {
+                label.textContent = input.files[0].name;
+            }
         }
-        }
- 
+
         // Make gallery/filelist files available as "UploadFile" name for controller
         document.getElementById('sectionForm').addEventListener('submit', function (e) {
-        const val = document.getElementById('sectionTypeSelect').value;
- 
-        // Sync TinyMCE content before submit
-        if (val === '1' && tinyMceInitialized) {
-        tinymce.triggerSave();
-        }
+            const val = document.getElementById('sectionTypeSelect').value;
+
+            // Sync TinyMCE content before submit
+            if (val === '1' && tinyMceInitialized) {
+                tinymce.triggerSave();
+            }
         });
- 
+
         // Initialize on page load
         showTypeFields(document.getElementById('sectionTypeSelect').value);
     </script>

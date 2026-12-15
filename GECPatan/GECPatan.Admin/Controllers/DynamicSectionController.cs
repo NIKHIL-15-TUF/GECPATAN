@@ -88,8 +88,7 @@ namespace GECPatan.Admin.Controllers
 
             bool isGalleryOrFileList = model.SectionType == SectionType.ImageGallery ||
                                         model.SectionType == SectionType.FileList;
-            bool isPdfType = model.SectionType == SectionType.PDFViewer ||
-                              model.SectionType == SectionType.PDFDownload;
+            bool isPdfType = model.SectionType == SectionType.PDFViewer;
 
             // Validate & save all files up front, before touching the database,
             // so we never end up with a half-saved section.
@@ -250,8 +249,7 @@ namespace GECPatan.Admin.Controllers
             var section = await _context.DynamicSections.FindAsync(id);
             if (section == null) return NotFound();
 
-            bool isPdfType = model.SectionType == SectionType.PDFViewer ||
-                              model.SectionType == SectionType.PDFDownload;
+            bool isPdfType = model.SectionType == SectionType.PDFViewer;
             bool replacingFile = UploadFile != null && UploadFile.Length > 0 && isPdfType;
 
             string? newFilePath = null;
@@ -511,8 +509,7 @@ namespace GECPatan.Admin.Controllers
         private List<SelectListItem> GetSectionTypeList() => new()
         {
             new SelectListItem("Rich Text (HTML Editor)", "1"),
-            new SelectListItem("PDF Viewer (Inline)",     "2"),
-            new SelectListItem("PDF Download (Button)",   "3"),
+            new SelectListItem("PDF Viewer",              "2"),
             new SelectListItem("Image Gallery",           "4"),
             new SelectListItem("File List",               "5"),
             new SelectListItem("Table",                   "6"),
