@@ -52,15 +52,52 @@ namespace GECPatan.Admin.Models.ViewModels
     }
     public class DisclosurePrincipalVM
     {
+        public int PrincipalId { get; set; }
         public string Name { get; set; } = string.Empty;
-
         public string? Designation { get; set; }
-
-        public List<string> Qualifications { get; set; } = new();
-
         public string? Email { get; set; }
-
         public string? Contact { get; set; }
+        public string? PhotoPath { get; set; }
+        public string? AreaOfInterest { get; set; }
+        public string? DateOfJoiningInstitute { get; set; }
+        public string Qualifications { get; set; } = string.Empty;
+        public int ExperienceYears { get; set; }
+
+        public List<ExperienceRowVM> Experiences { get; set; } = new();
+        public List<PrincipalPublicationRowVM> JournalPapers { get; set; } = new();
+        public List<PrincipalPublicationRowVM> ConferencePapers { get; set; } = new();
+        public List<PrincipalBookRowVM> Books { get; set; } = new();
+        public List<PrincipalExpertTalkRowVM> ExpertTalks { get; set; } = new();
+        public List<string> Achievements { get; set; } = new();
+        public List<string> Memberships { get; set; } = new();
+    }
+
+    public class PrincipalPublicationRowVM
+    {
+        public int SrNo { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Venue { get; set; }
+        public string? Year { get; set; }
+        public string? DOI { get; set; }
+    }
+
+    public class PrincipalBookRowVM
+    {
+        public int SrNo { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Publisher { get; set; }
+        public string? ISBN { get; set; }
+        public string? University { get; set; }
+        public string? Branch { get; set; }
+        public string? Semester { get; set; }
+    }
+
+    public class PrincipalExpertTalkRowVM
+    {
+        public string? Year { get; set; }
+        public string Subject { get; set; } = string.Empty;
+        public string? Place { get; set; }
+        public string? Details { get; set; }
     }
     // ── PER-DEPARTMENT BLOCK ────────────────────────────────
     public class DisclosureDeptVM
