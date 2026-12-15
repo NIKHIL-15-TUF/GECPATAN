@@ -1,0 +1,650 @@
+@model GECPatan.Web.Models.PrincipalViewModel?
+@{
+    ViewBag.Title = Model == null ? "PRINCIPAL" : $"PRINCIPAL - {Model.Name}";
+
+    // The old static site has the "Principal's Message" tab commented out. Set to true to show it.
+    var showMessageTab = false;
+
+    string Dt(DateTime? d) => d.HasValue ? d.Value.ToString("dd-MM-yyyy") : "";
+
+    bool SecHasContent(GECPatan.Web.Models.PrincipalDynamicSectionVM s) => s.SectionType switch
+    {
+        "RichText" or "Table" => !string.IsNullOrWhiteSpace(s.HtmlContent),
+        "PDFViewer" or "PDFDownload" => !string.IsNullOrWhiteSpace(s.FilePath),
+        "ImageGallery" or "FileList" => s.Files.Any(),
+        "ExternalLink" => !string.IsNullOrWhiteSpace(s.ExternalUrl),
+        _ => !string.IsNullOrWhiteSpace(s.HtmlContent)
+    };
+
+    var m = Model;
+
+    // ---- dynamic sections: a tab exists only if it has data ----
+    var summaryRows = new List<(string Label, int Count)>();
+    var tabs = new List<(string Id, string Title)>();
+
+    if (m != null)
+    {
+        if (m.Summary.Books > 0) summaryRows.Add(("Book Publications", m.Summary.Books));
+        if (m.Summary.ResearchPublications > 0) summaryRows.Add(("Research Publications in Journals and Conferences", m.Summary.ResearchPublications));
+        if (m.Summary.Patents > 0) summaryRows.Add(("Patents", m.Summary.Patents));
+
+        if (showMessageTab && !string.IsNullOrWhiteSpace(m.Message)) tabs.Add(("tab-0", "Principal's Message"));
+        tabs.Add(("tab-1", "Personal Details"));
+        if (m.Experiences.Any())    tabs.Add(("tab-5", "Experience"));
+        if (m.Qualifications.Any()) tabs.Add(("tab-2", "Educational Qualifications"));
+        if (summaryRows.Any())      tabs.Add(("tab-3", "Publications Summary"));
+        if (m.Publications.Any())   tabs.Add(("tab-4", "Selected Publications"));
+        if (m.Achievements.Any())   tabs.Add(("tab-6", "Achievements"));
+        if (m.Books.Any())          tabs.Add(("tab-7", "Book Publication"));
+        if (m.ExpertTalks.Any())    tabs.Add(("tab-8", "Expert Talks"));
+        if (m.Memberships.Any())    tabs.Add(("tab-9", "Memberships"));
+
+        // admin-created custom sections: one tab each, only if the section has something to show
+        foreach (var s in m.DynamicSections)
+            if (SecHasContent(s)) tabs.Add(($"tab-d{s.Id}", s.Title));
+    }
+    string firstTab = tabs.Count > 0 ? tabs[0].Id : "";
+    string Cur(string id) => id == firstTab ? " current" : "";
+    bool Has(string id) => tabs.Any(t => t.Id == id);
+}
+<div class="clearfix"></div>
+
+<div class="page_title3 engg_title">
+    <div class="container">
+
+        <h1>
+             Principal
+            <div class="line"></div>
+        </h1>
+
+    </div>
+</div>
+<!-- end page title -->
+
+
+<div class="margin_top2"></div>
+
+<div class="clearfix"></div>
+
+<div class="full-container">
+    @if (m == null)
+    {
+        <div class="nopadding border">
+            <div class="p-4">Principal information is currently unavailable. Please check back later.</div>
+        </div>
+    }
+    else
+    {
+    <div class="nopadding border">
+        <div class="p-3 row align-items-center bg-dark text-white">
+            @if (!string.IsNullOrEmpty(m.PhotoPath))
+            {
+                <div class="col-md-auto ">
+                    <img src="@m.PhotoPath" alt="@m.Name" class="img-thumbnail ">
+                </div>
+            }
+            <div class="col">
+                <h3>@m.Name</h3>
+                <p>  @m.Designation </p>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="p-4">
+            <ul class="tabs3">
+                @foreach (var t in tabs)
+                {
+                    <li class="tab-link@(Cur(t.Id))" data-tab="@t.Id">@t.Title</li>
+                }
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tabs-content3 table-responsive">
+
+                @if (Has("tab-0"))
+                {
+                    <!-- Tab 0: Message and Image -->
+                    <div id="tab-0" class="tab-content@(Cur("tab-0"))">
+                        <div style="display: flex; flex-wrap: wrap; gap: 30px; align-items: flex-start;">
+                            @if (!string.IsNullOrEmpty(m.PhotoPath))
+                            {
+                                <div style="flex: 1 1 300px; max-width: 300px;">
+                                    <img src="@m.PhotoPath" alt="Principal Photo" style="width: 100%; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);" />
+                                </div>
+                            }
+                            <div style="flex: 2 1 500px;">
+                                <h3 style="margin-bottom: 15px;">Message from the Principal</h3>
+                                <p style="font-size: 18px; text-align: justify; line-height: 1.6; white-space: pre-line;">@Html.Raw(m.Message)</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Tab 1: Personal Details -->
+                <div id="tab-1" class="tab-content@(Cur("tab-1"))">
+                    <ul>
+                        @if (!string.IsNullOrWhiteSpace(m.Name)) { <li><strong>Name:</strong> @m.Name</li> }
+                        @if (!string.IsNullOrWhiteSpace(m.Designation)) { <li><strong>Designation:</strong> @m.Designation</li> }
+                        @if (!string.IsNullOrWhiteSpace(m.Qualification)) { <li><strong>Qualification:</strong> @m.Qualification</li> }
+                        @if (m.ExperienceYears > 0) { <li><strong>Experience:</strong> @m.ExperienceYears Years</li> }
+                        @if (m.DateOfJoiningInstitute.HasValue) { <li><strong>Date of Joining (Institute):</strong> @Dt(m.DateOfJoiningInstitute)</li> }
+                        @if (m.DateOfJoiningDept.HasValue) { <li><strong>Date of Joining (Department):</strong> @Dt(m.DateOfJoiningDept)</li> }
+                        @if (!string.IsNullOrWhiteSpace(m.AreaOfInterest)) { <li><strong>Area of Interest:</strong> @m.AreaOfInterest</li> }
+                        @if (!string.IsNullOrWhiteSpace(m.Email)) { <li><strong>Email:</strong> @m.Email</li> }
+                    </ul>
+                </div>
+
+                @if (Has("tab-2"))
+                {
+                    <!-- Tab 2: Educational Qualifications -->
+                    <div id="tab-2" class="tab-content@(Cur("tab-2"))">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Qualification</th>
+                                    <th>University / Board</th>
+                                    <th>Year of Passing</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var edu in m.Qualifications)
+                                {
+                                    <tr>
+                                        <td>@edu.Degree</td>
+                                        <td>@edu.University</td>
+                                        <td>@edu.Year</td>
+                                        <td>@edu.Result</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (Has("tab-3"))
+                {
+                    <!-- Tab 3: Publications Summary -->
+                    <div id="tab-3" class="tab-content@(Cur("tab-3"))">
+                        <ul>
+                            @foreach (var pub in summaryRows)
+                            {
+                                <li><strong>@pub.Label:</strong> @pub.Count</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @if (Has("tab-4"))
+                {
+                    <!-- Tab 4: Selected Publications -->
+                    <div id="tab-4" class="tab-content@(Cur("tab-4"))">
+                        <ul>
+                            @foreach (var sp in m.Publications)
+                            {
+                                <li>
+                                    @sp.Title
+                                    @if (!string.IsNullOrWhiteSpace(sp.Venue)) { <text>â€” <em>@sp.Venue</em></text> }
+                                    @if (!string.IsNullOrWhiteSpace(sp.DOI)) { <text> DOI : <a href="https://doi.org/@sp.DOI" target="_blank" rel="noopener" style="color: blue;">@sp.DOI</a></text> }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @if (Has("tab-5"))
+                {
+                    <!-- Tab 5: Experience -->
+                    <div id="tab-5" class="tab-content@(Cur("tab-5"))">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Designation</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Department / Organization</th>
+                                    <th>Duration</th>
+                                    <th>Place</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var exp in m.Experiences)
+                                {
+                                    <tr>
+                                        <td>@exp.Designation</td>
+                                        <td>@Dt(exp.FromDate)</td>
+                                        <td>@(exp.ToDate.HasValue ? Dt(exp.ToDate) : "Present")</td>
+                                        <td>@exp.Organization</td>
+                                        <td>@exp.Duration</td>
+                                        <td>@exp.Place</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (Has("tab-6"))
+                {
+                    <!-- Tab 6: Achievements -->
+                    <div id="tab-6" class="tab-content@(Cur("tab-6"))">
+                        <ul>
+                            @foreach (var ach in m.Achievements)
+                            {
+                                <li>@ach.Text@(string.IsNullOrWhiteSpace(ach.Year) ? "" : $" ({ach.Year})")</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @if (Has("tab-7"))
+                {
+                    <!-- Tab 7: Book Publication -->
+                    <div id="tab-7" class="tab-content@(Cur("tab-7"))">
+                        @foreach (var book in m.Books)
+                        {
+                            var topics = (book.ContentTopics ?? "")
+                                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                            <ul>
+                                <li><strong>Title:</strong> @book.Title</li>
+                                @if (!string.IsNullOrWhiteSpace(book.BookCode)) { <li><strong>Book Code:</strong> @book.BookCode</li> }
+                                @if (!string.IsNullOrWhiteSpace(book.University)) { <li><strong>University:</strong> @book.University</li> }
+                                @if (!string.IsNullOrWhiteSpace(book.Branch)) { <li><strong>Branch:</strong> @book.Branch</li> }
+                                @if (!string.IsNullOrWhiteSpace(book.Semester)) { <li><strong>Semester:</strong> @book.Semester</li> }
+                                @if (!string.IsNullOrWhiteSpace(book.ISBN)) { <li><strong>ISBN:</strong> @book.ISBN</li> }
+                                @if (!string.IsNullOrWhiteSpace(book.Publisher)) { <li><strong>Publisher:</strong> @book.Publisher</li> }
+                                @if (topics.Length > 0)
+                                {
+                                    <li>
+                                        <strong>Contents:</strong>
+                                        <ul>
+                                            @foreach (var topic in topics)
+                                            {
+                                                <li>@topic</li>
+                                            }
+                                        </ul>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                }
+
+                @if (Has("tab-8"))
+                {
+                    <!-- Tab 8: Expert Talks -->
+                    <div id="tab-8" class="tab-content@(Cur("tab-8"))">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Subject</th>
+                                    <th>Place</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var talk in m.ExpertTalks)
+                                {
+                                    <tr>
+                                        <td>@talk.Year</td>
+                                        <td>@talk.Subject</td>
+                                        <td>@talk.Place</td>
+                                        <td>@talk.Details</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (Has("tab-9"))
+                {
+                    <!-- Tab 9: Memberships -->
+                    <div id="tab-9" class="tab-content@(Cur("tab-9"))">
+                        <ul>
+                            @foreach (var mem in m.Memberships)
+                            {
+                                <li>@mem</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @* ---- admin-created dynamic sections ---- *@
+                @foreach (var s in m.DynamicSections.Where(SecHasContent))
+                {
+                    var sid = $"tab-d{s.Id}";
+                    var label = string.IsNullOrWhiteSpace(s.FileName) ? s.Title : s.FileName;
+                    <div id="@sid" class="tab-content dyn-section@(Cur(sid))">
+                        @switch (s.SectionType)
+                        {
+                            case "PDFViewer":
+                                <iframe src="@s.FilePath" class="dyn-pdf" title="@s.Title"></iframe>
+                                <p class="dyn-note"><a href="@s.FilePath" target="_blank" rel="noopener">Open @label in a new tab</a></p>
+                                break;
+                            case "PDFDownload":
+                                <a href="@s.FilePath" class="dyn-btn" target="_blank" rel="noopener" download>Download @label</a>
+                                break;
+                            case "ImageGallery":
+                                <div class="dyn-gallery">
+                                    @foreach (var f in s.Files)
+                                    {
+                                        <a href="@f.FilePath" target="_blank" rel="noopener">
+                                            <img src="@f.FilePath" alt="@(f.Title ?? s.Title)" loading="lazy" />
+                                            @if (!string.IsNullOrWhiteSpace(f.Title)) { <span>@f.Title</span> }
+                                        </a>
+                                    }
+                                </div>
+                                break;
+                            case "FileList":
+                                <ul>
+                                    @foreach (var f in s.Files)
+                                    {
+                                        <li><a href="@f.FilePath" target="_blank" rel="noopener">@(string.IsNullOrWhiteSpace(f.Title) ? System.IO.Path.GetFileName(f.FilePath) : f.Title)</a> <small>(@f.FileType)</small></li>
+                                    }
+                                </ul>
+                                break;
+                            case "ExternalLink":
+                                <a href="@s.ExternalUrl" class="dyn-btn" target="_blank" rel="noopener noreferrer">Open @s.Title</a>
+                                break;
+                            default:   // RichText, Table
+                                <div class="dyn-html">@Html.Raw(s.HtmlContent)</div>
+                                break;
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+</div>
+<div class="clearfix margin_bottom2"></div>
+    <!-- end featured section 19 -->
+<style>
+    /* --- Global Reset for the Section --- */
+    .content_fullwidth {
+        padding: 30px;
+        background-color: #f9f9f9;
+    }
+
+    /* --- Tab Navigation --- */
+    .tabs3 {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 30px;
+        display: flex;
+        flex-wrap: wrap;
+        border-bottom: 2px solid #ddd;
+        background: #fff;
+        border-radius: 8px 8px 0 0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+        .tabs3 li {
+            padding: 12px 20px;
+            margin-right: 2px;
+            cursor: pointer;
+            background: #f0f0f0;
+            font-weight: 600;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            transition: all 0.3s ease;
+            color: #333;
+            user-select: none;
+        }
+
+            .tabs3 li:hover {
+                background: #e0e0e0;
+            }
+
+            .tabs3 li.current {
+                background: #ffffff;
+                border: 2px solid #ddd;
+                border-bottom: 2px solid #ffffff;
+                color: #007bff;
+            }
+
+    /* --- Tab Content Container --- */
+    .tabs-content3 {
+        background: #ffffff;
+        border: 2px solid #ddd;
+        border-radius: 0 0 8px 8px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+        .tab-content.current {
+            display: block;
+        }
+
+    /* --- Fade-in Animation --- */
+
+    /* --- Principal Image and Message Layout --- */
+    #tab-0 > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        align-items: flex-start;
+    }
+
+    #tab-0 img {
+        width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    #tab-0 h3 {
+        margin-bottom: 15px;
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    #tab-0 p {
+        font-size: 18px;
+        line-height: 1.7;
+        text-align: justify;
+    }
+
+    /* --- Tables --- */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            color: #333;
+        }
+
+    /* --- Lists --- */
+    .tab-content ul {
+        list-style-type: disc;
+        padding-left: 25px;
+        font-size: 16px;
+    }
+
+        .tab-content ul li {
+            margin-bottom: 8px;
+        }
+
+    .principalimage img {
+        max-height: 375px;
+
+        border: 3px solid #5076bb;
+        box-shadow: 10px 10px 5px grey;
+    }
+
+    .principalimage {
+        padding-top: 5%;
+        padding-bottom: 10%;
+    }
+
+    .principalname {
+        font-size: 40px;
+        line-height: 25px;
+        margin-bottom: 20px;
+        font-style: italic;
+        font-family: emoji;
+        font-weight: bold;
+        padding-top: 10px;
+    }
+
+    .principaldesignation {
+        font: 16px 'Open Sans', sans-serif;
+        font-weight: bold;
+        line-height: 23px;
+    }
+
+    .principalmessage {
+        padding-top: 4%;
+    }
+    .principalpd{
+        font-size:15px;
+        line-height: 30px;
+    }
+
+    .nopadding {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .border {
+        border: 1px solid #dee2e6 !important;
+    }
+
+    .row {
+        margin-right: 0px;
+        margin-left: 0px;
+    }
+
+    .text-white {
+        color: #fff !important;
+    }
+
+    .p-3 {
+        padding: 1rem !important;
+    }
+
+    .align-items-center {
+        -ms-flex-align: center !important;
+        align-items: center !important;
+    }
+
+    .bg-dark {
+        background-color: #343a40 !important;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .p-4 {
+        padding: 1.5rem !important;
+    }
+
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+
+    h3 {
+        font-size: 40px;
+        line-height: 28px;
+        margin-bottom: 18px;
+        padding-left: 20px;
+        font-family: 'Raleway', sans-serif;
+        font-weight: bold;
+        color: white;
+    }
+
+    p {
+        font: 25px 'Open Sans', sans-serif;
+        font-weight: normal;
+        line-height: 23px;
+        padding-left: 20px;
+    }
+    .img-thumbnail {
+        border: 3px solid white;
+    }
+
+    .p-4 {
+        padding: 1.5rem !important;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+    }
+
+    *, ::after, ::before {
+        box-sizing: border-box;
+    }
+
+    .tabs3 li.current {
+        background: #000;
+        border: 2px solid #ddd;
+        border-bottom: 2px solid #dddddd;
+        color: #fff;
+    }
+
+    .tabs3 li {
+        padding: 12px 20px;
+        margin-right: 5px;
+        cursor: pointer;
+        background: #f0f0f0;
+        font-weight: 600;
+        border-top-left-radius: 0px;
+        border-top-right-radius: 0px;
+        transition: all 0.3s ease;
+        color: #333;
+        user-select: none;
+        margin-bottom: 5px;
+    }
+
+    /* --- Dynamic (admin-created) sections --- */
+    .dyn-html { font-size: 16px; line-height: 1.7; overflow-x: auto; }
+    .dyn-html img { max-width: 100%; height: auto; }
+    .dyn-html p { font: inherit; padding-left: 0; line-height: 1.7; margin-bottom: 10px; }
+    .dyn-pdf { width: 100%; height: 720px; border: 1px solid #ddd; }
+    .dyn-note { padding-left: 0; font-size: 14px; margin-top: 8px; }
+    .dyn-btn { display: inline-block; padding: 10px 22px; background: #007bff; color: #fff !important; border-radius: 4px; text-decoration: none; font-weight: 600; }
+    .dyn-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .dyn-gallery a { display: block; text-decoration: none; color: #333; }
+    .dyn-gallery img { width: 100%; height: 160px; object-fit: cover; border: 1px solid #ddd; border-radius: 4px; }
+    .dyn-gallery span { display: block; font-size: 14px; margin-top: 4px; }
+</style>
+
+<script>
+    // Same tab switching as the old page (inline script, no layout section needed).
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabs = document.querySelectorAll(".tab-link");
+        const contents = document.querySelectorAll(".tab-content");
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", function () {
+                const tabId = this.getAttribute("data-tab");
+
+                tabs.forEach(t => t.classList.remove("current"));
+                this.classList.add("current");
+
+                contents.forEach(c => c.classList.remove("current"));
+                const target = document.getElementById(tabId);
+                if (target) target.classList.add("current");
+            });
+        });
+    });
+</script>

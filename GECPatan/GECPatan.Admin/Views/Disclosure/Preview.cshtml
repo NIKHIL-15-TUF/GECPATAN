@@ -1,967 +1,559 @@
-﻿@model GECPatan.Admin.Models.ViewModels.DisclosureDataVM
+﻿@* @model GECPatan.Web.Models.PrincipalViewModel?
+@using System.Text.RegularExpressions
 @{
-    Layout = "_DisclosureLayout";
-    int secNum = 0;
+    ViewBag.Title = Model == null ? "PRINCIPAL" : $"PRINCIPAL - {Model.Name}";
 
-    string Sec() { secNum++; return secNum.ToString(); }
+    // Set to false to hide the "Principal's Message" tab (it is commented out on the old static site).
+    var showMessageTab = true;
+
+    string Dash(string? s) => string.IsNullOrWhiteSpace(s) ? "—" : s!;
+    string Dt(DateTime? d) => d.HasValue ? d.Value.ToString("dd-MM-yyyy") : "—";
+
+    // ---- dynamic sections: a tab exists only if it has something to show ----
+    var tabs = new List<(string Id, string Title)>();
+    var summaryRows = new List<(string Label, int Count)>();
+    var m = Model;
+
+    if (m != null)
+    {
+        if (m.Summary.Books > 0) summaryRows.Add(("Book Publications", m.Summary.Books));
+        if (m.Summary.ResearchPublications > 0) summaryRows.Add(("Research Publications in Journals and Conferences", m.Summary.ResearchPublications));
+        if (m.Summary.Patents > 0) summaryRows.Add(("Patents", m.Summary.Patents));
+
+        if (showMessageTab && !string.IsNullOrWhiteSpace(m.Message)) tabs.Add(("tab-message", "Principal's Message"));
+        tabs.Add(("tab-personal", "Personal Details"));
+        if (m.Experiences.Any()) tabs.Add(("tab-experience", "Experience"));
+        if (m.Qualifications.Any()) tabs.Add(("tab-qualifications", "Educational Qualifications"));
+        if (summaryRows.Any()) tabs.Add(("tab-summary", "Publications Summary"));
+        if (m.Publications.Any()) tabs.Add(("tab-publications", "Selected Publications"));
+        if (m.Achievements.Any()) tabs.Add(("tab-achievements", "Achievements"));
+        if (m.Books.Any()) tabs.Add(("tab-books", "Book Publication"));
+        if (m.ExpertTalks.Any()) tabs.Add(("tab-talks", "Expert Talks"));
+        if (m.Memberships.Any()) tabs.Add(("tab-memberships", "Memberships"));
+    }
+    string firstTab = tabs.Count > 0 ? tabs[0].Id : "";
+
+    // Message may be plain text or rich text (HTML) depending on how the admin entered it.
+    bool messageIsHtml = m != null && !string.IsNullOrWhiteSpace(m.Message) &&
+        Regex.IsMatch(m.Message!, @"<\s*(p|br|div|ul|ol|li|strong|em|b|i|span|h[1-6])\b", RegexOptions.IgnoreCase);
 }
- 
-@* ── Helper: render one infra sub-table ─────────────────── *@
-@functions
-{
-    string RenderEmpty(string msg)
-        => $"<p class=\"empty-note\">{msg}</p>";
-}
+
+<div class="clearfix"></div>
+
+<div class="page_title3 engg_title">
+    <div class="container">
+        <h1>
+            Principal
+            <div class="line"></div>
+        </h1>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="margin_top2"></div>
+<div class="clearfix"></div>
+
+<div class="full-container">
+    <div class="principal-page">
+
+        @if (m == null)
+        {
+            <div class="pp-empty">Principal information is currently unavailable. Please check back later.</div>
+        }
+        else
+        {
+            <div class="pp-header">
+                @if (!string.IsNullOrEmpty(m.PhotoPath))
+                {
+                    <img src="@m.PhotoPath" alt="@m.Name" class="pp-thumb" />
+                }
+                <div class="pp-header-text">
+                    <h3>@m.Name</h3>
+                    <p>@m.Designation</p>
+                </div>
+            </div>
+
+            <div class="pp-body">
+                <ul class="pp-tabs" role="tablist">
+                    @foreach (var t in tabs)
+                    {
+                        <li class="@(t.Id == firstTab ? "pp-tab current" : "pp-tab")" data-tab="@t.Id" role="tab" tabindex="0">@t.Title</li>
+                    }
+                </ul>
+
+                <div class="pp-content">
+
+                    @if (tabs.Any(t => t.Id == "tab-message"))
+                    {
+                        <div id="tab-message" class="pp-pane @(firstTab == "tab-message" ? "current" : "")">
+                            <h4 class="pp-subtitle">Message from the Principal</h4>
+                            @if (messageIsHtml)
+                            {
+                                <div class="pp-message">@Html.Raw(m.Message)</div>
+                            }
+                            else
+                            {
+                                <p class="pp-message pp-pre">@m.Message</p>
+                            }
+                        </div>
+                    }
+
+                    <!-- Personal Details (always shown) -->
+                    <div id="tab-personal" class="pp-pane @(firstTab == "tab-personal" ? "current" : "")">
+                        <ul>
+                            <li><strong>Name:</strong> @m.Name</li>
+                            <li><strong>Designation:</strong> @m.Designation</li>
+                            @if (!string.IsNullOrWhiteSpace(m.Qualification))
+                            {
+                                <li><strong>Qualification:</strong> @m.Qualification</li>
+                            }
+                            @if (m.ExperienceYears > 0)
+                            {
+                                <li><strong>Experience:</strong> @m.ExperienceYears Years</li>
+                            }
+                            @if (m.DateOfJoiningInstitute.HasValue)
+                            {
+                                <li><strong>Date of Joining (Institute):</strong> @Dt(m.DateOfJoiningInstitute)</li>
+                            }
+                            @if (m.DateOfJoiningDept.HasValue)
+                            {
+                                <li><strong>Date of Joining (Department):</strong> @Dt(m.DateOfJoiningDept)</li>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(m.AreaOfInterest))
+                            {
+                                <li><strong>Area of Interest:</strong> @m.AreaOfInterest</li>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(m.Email))
+                            {
+                                <li><strong>Email:</strong> <a href="mailto:@m.Email">@m.Email</a></li>
+                            }
+                        </ul>
+                    </div>
+
+                    @if (m.Experiences.Any())
+                    {
+                        <div id="tab-experience" class="pp-pane @(firstTab == "tab-experience" ? "current" : "")">
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Designation</th>
+                                            <th>From</th>
+                                            <th>To</th>
+                                            <th>Department / Organization</th>
+                                            <th>Duration</th>
+                                            <th>Place</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var e in m.Experiences)
+                                        {
+                                            <tr>
+                                                <td>@e.Designation</td>
+                                                <td>@Dt(e.FromDate)</td>
+                                                <td>@(e.ToDate.HasValue ? e.ToDate.Value.ToString("dd-MM-yyyy") : "Till date")</td>
+                                                <td>@Dash(e.Organization)</td>
+                                                <td>@Dash(e.Duration)</td>
+                                                <td>@Dash(e.Place)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+
+                    @if (m.Qualifications.Any())
+                    {
+                        <div id="tab-qualifications" class="pp-pane @(firstTab == "tab-qualifications" ? "current" : "")">
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr><th>Qualification</th><th>University / Board</th><th>Year of Passing</th><th>Result</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var q in m.Qualifications)
+                                        {
+                                            <tr><td>@q.Degree</td><td>@Dash(q.University)</td><td>@Dash(q.Year)</td><td>@Dash(q.Result)</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+
+                    @if (summaryRows.Any())
+                    {
+                        <div id="tab-summary" class="pp-pane @(firstTab == "tab-summary" ? "current" : "")">
+                            <ul>
+                                @foreach (var s in summaryRows)
+                                {
+                                    <li><strong>@s.Label:</strong> @s.Count</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @if (m.Publications.Any())
+                    {
+                        <div id="tab-publications" class="pp-pane @(firstTab == "tab-publications" ? "current" : "")">
+                            <ul>
+                                @foreach (var p in m.Publications)
+                                {
+                                    <li>
+                                        @p.Title
+                                        @if (!string.IsNullOrWhiteSpace(p.Venue))
+                                        {
+                                            <text> — <em>@p.Venue</em></text>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(p.Year))
+                                        {
+                                            <text> (@p.Year)</text>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(p.DOI))
+                                        {
+                                            var doi = p.DOI!.Trim();
+                                            var doiUrl = doi.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? doi : $"https://doi.org/{doi}";
+                                            <text> DOI : </text><a href="@doiUrl" target="_blank" rel="noopener noreferrer" class="pp-link">@doi</a>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @if (m.Achievements.Any())
+                    {
+                        <div id="tab-achievements" class="pp-pane @(firstTab == "tab-achievements" ? "current" : "")">
+                            <ul>
+                                @foreach (var a in m.Achievements)
+                                {
+                                    <li>@a.Text@(string.IsNullOrWhiteSpace(a.Year) ? "" : $" ({a.Year})")</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    @if (m.Books.Any())
+                    {
+                        <div id="tab-books" class="pp-pane @(firstTab == "tab-books" ? "current" : "")">
+                            @foreach (var b in m.Books)
+                            {
+                                var topics = (b.ContentTopics ?? "")
+                                    .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                                <ul class="pp-book">
+                                    <li><strong>Title:</strong> @b.Title</li>
+                                    @if (!string.IsNullOrWhiteSpace(b.BookCode))
+                                    {
+                                        <li><strong>Book Code:</strong> @b.BookCode</li>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(b.University))
+                                    {
+                                        <li><strong>University:</strong> @b.University</li>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(b.Branch))
+                                    {
+                                        <li><strong>Branch:</strong> @b.Branch</li>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(b.Semester))
+                                    {
+                                        <li><strong>Semester:</strong> @b.Semester</li>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(b.ISBN))
+                                    {
+                                        <li><strong>ISBN:</strong> @b.ISBN</li>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(b.Publisher))
+                                    {
+                                        <li><strong>Publisher:</strong> @b.Publisher</li>
+                                    }
+                                    @if (topics.Length > 0)
+                                    {
+                                        <li>
+                                            <strong>Contents:</strong>
+                                            <ul>
+                                                @foreach (var topic in topics)
+                                                {
+                                                    <li>@topic</li>
+                                                }
+                                            </ul>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+
+                    @if (m.ExpertTalks.Any())
+                    {
+                        <div id="tab-talks" class="pp-pane @(firstTab == "tab-talks" ? "current" : "")">
+                            <div class="table-responsive">
+                                <table>
+                                    <thead>
+                                        <tr><th>Year</th><th>Subject</th><th>Place</th><th>Details</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var t in m.ExpertTalks)
+                                        {
+                                            <tr><td>@Dash(t.Year)</td><td>@t.Subject</td><td>@Dash(t.Place)</td><td>@Dash(t.Details)</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+
+                    @if (m.Memberships.Any())
+                    {
+                        <div id="tab-memberships" class="pp-pane @(firstTab == "tab-memberships" ? "current" : "")">
+                            <ul>
+                                @foreach (var mem in m.Memberships)
+                                {
+                                    <li>@mem</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="clearfix margin_bottom2"></div>
+
 <style>
-    .disc-toolbar {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        padding: 10px 14px;
-        margin-bottom: 14px;
-        background: #f8f9fa;
-        border-bottom: 1px solid #ddd;
+    /* Everything is scoped under .principal-page so it cannot leak into the site layout. */
+    .principal-page {
+        border: 1px solid #dee2e6;
+        background: #fff;
+        box-sizing: border-box;
     }
 
-        .disc-toolbar button {
-            padding: 7px 16px;
-            border: 1px solid #0d6efd;
-            border-radius: 4px;
-            background: #0d6efd;
+        .principal-page *, .principal-page *::before, .principal-page *::after {
+            box-sizing: border-box;
+        }
+
+        /* dark header (photo + name) */
+        .principal-page .pp-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+            padding: 1rem;
+            background: #343a40;
             color: #fff;
+        }
+
+        .principal-page .pp-thumb {
+            width: 150px;
+            max-width: 100%;
+            height: auto;
+            border: 3px solid #fff;
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        .principal-page .pp-header-text h3 {
+            margin: 0 0 8px;
+            font-size: 32px;
+            line-height: 1.2;
+            font-weight: bold;
+            color: #fff;
+            padding: 0;
+        }
+
+        .principal-page .pp-header-text p {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.4;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            color: #fff;
+            padding: 0;
+        }
+
+        .principal-page .pp-body {
+            padding: 1.5rem;
+        }
+
+        /* tabs */
+        .principal-page .pp-tabs {
+            list-style: none;
+            margin: 0 0 24px;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .principal-page .pp-tab {
+            padding: 12px 20px;
+            margin: 0 5px 5px 0;
             cursor: pointer;
+            background: #f0f0f0;
+            color: #333;
+            font-weight: 600;
+            user-select: none;
+            transition: all .25s ease;
+            border: 2px solid transparent;
+        }
+
+            .principal-page .pp-tab:hover {
+                background: #e0e0e0;
+            }
+
+            .principal-page .pp-tab.current {
+                background: #000;
+                color: #fff;
+                border-color: #ddd;
+            }
+
+        /* content */
+        .principal-page .pp-content {
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 0 0 8px 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .principal-page .pp-pane {
+            display: none;
+            animation: ppFade .35s ease-in-out;
+        }
+
+            .principal-page .pp-pane.current {
+                display: block;
+            }
+
+    @@keyframes ppFade {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    .principal-page .pp-pane ul {
+        list-style: disc;
+        padding-left: 25px;
+        margin: 0;
+        font-size: 16px;
+    }
+
+        .principal-page .pp-pane ul li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+    .principal-page .pp-book {
+        margin-bottom: 22px !important;
+    }
+
+    .principal-page .pp-subtitle {
+        margin: 0 0 14px;
+        font-size: 22px;
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    .principal-page .pp-message {
+        font-size: 17px;
+        line-height: 1.7;
+        text-align: justify;
+        margin: 0;
+        padding: 0;
+        font-family: inherit;
+    }
+
+    .principal-page .pp-pre {
+        white-space: pre-line;
+    }
+
+    .principal-page .pp-link {
+        color: #0056b3;
+    }
+
+    .principal-page table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+        .principal-page table th, .principal-page table td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .principal-page table th {
+            background: #f2f2f2;
+            font-weight: bold;
+            color: #333;
+        }
+
+    .principal-page .table-responsive {
+        overflow-x: auto;
+    }
+
+    .principal-page .pp-empty {
+        padding: 60px 20px;
+        text-align: center;
+        color: #666;
+        font-size: 16px;
+    }
+
+    @@media (max-width: 600px) {
+        .principal-page .pp-thumb {
+            width: 110px;
+        }
+
+        .principal-page .pp-header-text h3 {
+            font-size: 24px;
+        }
+
+        .principal-page .pp-tab {
+            padding: 10px 14px;
             font-size: 14px;
         }
 
-            .disc-toolbar button:hover {
-                background: #0b5ed7;
-            }
-
-        .disc-toolbar span {
-            color: #555;
-            font-size: 13px;
-        }
-
-    @@media print {
-        .disc-toolbar {
-            display: none !important;
+        .principal-page .pp-content {
+            padding: 16px;
         }
     }
 </style>
 
-<div class="disc-toolbar">
-    <button type="button" onclick="window.print()">Download PDF</button>
-    <span>In the print window choose <strong>Save as PDF</strong>. Academic year: @Model.AcademicYear</span>
-</div>
-<!-- ══════════════════════════════════════════════════════════
-     DOCUMENT HEADER
-═══════════════════════════════════════════════════════════ -->
-<div class="doc-header">
-    <h1>@Model.Institute.Name</h1>
-    <h2>Mandatory Disclosure — Academic Year @Model.AcademicYear</h2>
-    <div class="meta">
-        @Model.Institute.Address<br />
-        @if (!string.IsNullOrEmpty(Model.Institute.Phone))
-        {
-            <text>Phone: @Model.Institute.Phone &nbsp;|&nbsp;</text>
+<script>
+    (function() {
+        var tabs = document.querySelectorAll('.principal-page .pp-tab');
+        var panes = document.querySelectorAll('.principal-page .pp-pane');
+        if (!tabs.length) return;
+
+        function show(id) {
+            var target = document.getElementById(id);
+            if (!target || !target.classList.contains('pp-pane')) return;
+            tabs.forEach(function(t) { t.classList.toggle('current', t.getAttribute('data-tab') === id); });
+            panes.forEach(function(p) { p.classList.toggle('current', p.id === id); });
         }
-        Email: @Model.Institute.Email<br />
-        Affiliated to: @(Model.Institute.AffiliatedTo ?? "—")
-        &nbsp;|&nbsp; Approved by: @(Model.Institute.ApprovedBy ?? "—")
-    </div>
-</div>
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 1 — ABOUT THE INSTITUTE
-═══════════════════════════════════════════════════════════ -->
-<h3 class="section-title">@Sec(). About the Institute</h3>
-@if (!string.IsNullOrWhiteSpace(Model.AboutInstitute))
-{
-    <div class="narrative-content">@Html.Raw(Model.AboutInstitute)</div>
-}
-else
-{
-    <p class="empty-note">About Institute content not added yet.</p>
-}
- 
-<!-- Basic info grid -->
-<div class="info-grid">
-    <div class="info-row">
-        <div class="info-label">Institute Name</div>
-        <div class="info-value">@Model.Institute.Name</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">Established Year</div>
-        <div class="info-value">@(Model.Institute.EstablishedYear ?? "—")</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">Affiliated University</div>
-        <div class="info-value">@(Model.Institute.AffiliatedTo ?? "—")</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">Approved By</div>
-        <div class="info-value">@(Model.Institute.ApprovedBy ?? "—")</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">Address</div>
-        <div class="info-value">@(Model.Institute.Address ?? "—")</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">Phone</div>
-        <div class="info-value">@(Model.Institute.Phone ?? "—")</div>
-    </div>
-    <div class="info-row">
-        <div class="info-label">Email</div>
-        <div class="info-value">@(Model.Institute.Email ?? "—")</div>
-    </div>
-</div>
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 2 — GOVERNANCE
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Governance</h3>
-@foreach (var n in Model.GovernanceNarratives)
-{
-    <h4 class="sub-section-title">@n.SectionTitle</h4>
-    @if (!string.IsNullOrWhiteSpace(n.HtmlContent))
-    {
-        <div class="narrative-content">@Html.Raw(n.HtmlContent)</div>
-    }
-    else
-    {
-        <p class="empty-note">Content not added yet.</p>
-    }
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 3 — PROGRAMS
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Programs</h3>
- 
-<h4 class="sub-section-title">AICTE Approved Programs</h4>
-@if (Model.Programs.Any())
-{
-    <table class="disc-table">
-        <thead>
-            <tr>
-                <th>Sr.</th>
-                <th>Program Name</th>
-                <th>Level</th>
-                <th>Duration</th>
-                <th>Intake (@Model.Programs.First().IntakeYear)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{ int psr = 1; }
-            @foreach (var p in Model.Programs)
-            {
-                <tr>
-                    <td>@psr</td>
-                    <td>@p.DeptName @(!string.IsNullOrEmpty(p.ShortCode) ? $"({p.ShortCode})" : "")</td>
-                    <td>@p.Level</td>
-                    <td>@p.Duration</td>
-                    <td>@p.Intake</td>
-                </tr>
-                psr++;
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <p class="empty-note">No programs found.</p>
-}
- 
-<h4 class="sub-section-title">NBA Accreditation Status</h4>
-@if (Model.NBAAccreditations.Any())
-{
-    <table class="disc-table">
-        <thead>
-            <tr>
-                <th>Sr.</th>
-                <th>Program Name</th>
-                <th>Accredited By</th>
-                <th>Valid From</th>
-                <th>Valid To</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{ int nsr = 1; }
-            @foreach (var n in Model.NBAAccreditations)
-            {
-                <tr>
-                    <td>@nsr</td>
-                    <td>@n.ProgramName</td>
-                    <td>@(n.AccreditedBy ?? "NBA")</td>
-                    <td>@(n.ValidFrom ?? "—")</td>
-                    <td>@(n.ValidTo ?? "—")</td>
-                    <td>@(n.Status ?? "—")</td>
-                </tr>
-                nsr++;
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <p class="empty-note">No NBA accreditation records added.</p>
-}
-@if (!string.IsNullOrWhiteSpace(Model.StudentToFacultyRatioHtml))
-{
-    <h4 class="sub-section-title">Student to Faculty Ratio Details</h4>
-    <div class="narrative-content">@Html.Raw(Model.StudentToFacultyRatioHtml)</div>
-}
- 
-@if (!string.IsNullOrWhiteSpace(Model.AccreditationStatusHtml))
-{
-    <h4 class="sub-section-title">Additional Accreditation Information</h4>
-    <div class="narrative-content">@Html.Raw(Model.AccreditationStatusHtml)</div>
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 4 — CUTOFF RANKS
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Admission Cutoff (Closing Ranks)</h3>
-@foreach (var dept in Model.DeptCutoffs)
-{
-    <h4 class="dept-title">
-        @dept.Name @(!string.IsNullOrEmpty(dept.ShortCode) ? $"({dept.ShortCode})" : "")
-    </h4>
-    @if (dept.CutoffHistory.Any())
-    {
-        <table class="disc-table">
-            <thead>
-                <tr>
-                    <th>Academic Year</th>
-                    <th>General</th>
-                    <th>SEBC</th>
-                    <th>SC</th>
-                    <th>ST</th>
-                    <th>EWS</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var c in dept.CutoffHistory)
-                {
-                    <tr>
-                        <td>@c.AcademicYear</td>
-                        <td>@c.General</td>
-                        <td>@c.SEBC</td>
-                        <td>@c.SC</td>
-                        <td>@c.ST</td>
-                        <td>@c.EWS</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <p class="empty-note">No cutoff records for this department.</p>
-    }
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 5 — PLACEMENT
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Placement</h3>
- 
-<h4 class="sub-section-title">Placement Facilities</h4>
-@if (!string.IsNullOrWhiteSpace(Model.PlacementFacilitiesHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.PlacementFacilitiesHtml)</div>
-}
-else
-{
-    <p class="empty-note">Placement facilities content not added yet.</p>
-}
- 
-<h4 class="sub-section-title">Placement Statistics</h4>
-@if (Model.PlacementData.Any())
-{
-    <table class="disc-table">
-        <thead>
-            <tr>
-                <th>Sr. No.</th>
-                <th>Department</th>
-                <th>Academic Year</th>
-                <th>No. of Companies</th>
-                <th>No. of Students Placed</th>
-                <th>Maximum Salary Offered</th>
-                <th>Minimum Salary Offered</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{
-                int sr = 1;
-                var grouped = Model.PlacementData
-                    .GroupBy(x => x.DepartmentName);
-            }
 
-            @foreach (var dept in grouped)
-            {
-                var rows = dept.ToList();
+        tabs.forEach(function(tab) {
+            var activate = function() {
+                var id = tab.getAttribute('data-tab');
+                show(id);
+                if (history.replaceState) history.replaceState(null, '', '#' + id);
+            };
+            tab.addEventListener('click', activate);
+            tab.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+            });
+        });
 
-                for (int i = 0; i < rows.Count; i++)
-                {
-                    <tr>
-                        @if (i == 0)
-                        {
-                            <td rowspan="@rows.Count">@sr</td>
-                            <td rowspan="@rows.Count">@dept.Key</td>
-                        }
-
-                        <td>@rows[i].AcademicYear</td>
-                        <td>@rows[i].NoOfCompanies</td>
-                        <td>@rows[i].TotalPlaced</td>
-                        <td>@(rows[i].MaximumSalary ?? "NA")</td>
-                        <td>@(rows[i].MinimumSalary ?? "NA")</td>
-                    </tr>
-                }
-
-                sr++;
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <p class="empty-note">No placement data added yet.</p>
-}
- 
-<h4 class="sub-section-title">Foreign Collaboration Details</h4>
-@if (!string.IsNullOrWhiteSpace(Model.ForeignCollaborationHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.ForeignCollaborationHtml)</div>
-}
-else
-{
-    <p class="empty-note">Foreign collaboration content not added yet.</p>
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 6 — FACULTY
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Faculty Details</h3>
- 
-@* Principal First *@
-<h4 class="sub-section-title">Principal</h4>
-@if (Model.Principal == null)
-{
-    <p class="empty-note">No active principal found.</p>
-}
-else
-{
-    <partial name="_DisclosurePrincipalCard" model="Model.Principal" />
-}
-@* Department-wise Faculty *@
-@foreach (var dept in Model.DeptFaculty)
-{
-    <strong style="font-size:10.5pt;">
-        Number of Faculty Employed and Left (Last 3 Years) — @dept.DeptName
-    </strong>
-    @if (dept.Turnover.Any())
-    {
-        <table class="disc-table" style="margin-top:6px;margin-bottom:14px;">
-            <thead>
-                <tr>
-                    <th rowspan="2" style="vertical-align:middle;">Year</th>
-                    <th colspan="2">Join</th>
-                    <th colspan="2">Left / Transferred</th>
-                </tr>
-                <tr>
-                    <th>Non Teaching</th>
-                    <th>Teaching</th>
-                    <th>Non Teaching</th>
-                    <th>Teaching</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var t in dept.Turnover)
-                {
-                    <tr>
-                        <td>@t.AcademicYear</td>
-                        <td>@t.NonTeachingJoin</td>
-                        <td>@t.TeachingJoin</td>
-                        <td>@t.NonTeachingLeft</td>
-                        <td>@t.TeachingLeft</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <p class="empty-note">
-            No faculty turnover records for @dept.DeptName yet.
-        </p>
-    }
-
-    <div class="page-break"></div>
-    <h4 class="dept-title">@dept.DeptName — Faculty</h4>
- 
-    @* Summary Table *@
-    <strong style="font-size:11pt;">Faculty List</strong>
-    <table class="disc-table" style="margin-top:6px;">
-        <thead>
-            <tr>
-                <th>Sr. No.</th>
-                <th>Name</th>
-                <th>Post</th>
-                <th>Approval Status</th>
-                <th>Letter Number</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var row in dept.SummaryTable)
-            {
-                <tr>
-                    <td>@row.SrNo</td>
-                    <td>@row.Name</td>
-                    <td>@row.Post</td>
-                    <td>@(row.ApprovalStatus ?? "Approved")</td>
-                    <td>@(row.ApprovalLetterNumber ?? "—")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
- 
-    @* Individual Profile Cards *@
-    @foreach (var f in dept.Faculty)
-    {
-        <div style="border:1px solid #999;margin:16px 0;
-                    page-break-inside:avoid;">
-            <table class="disc-table mb-0"
-                   style="font-size:10.5pt;">
-                <colgroup>
-                    <col style="width:30px;" />
-                    <col style="width:180px;" />
-                    <col />
-                </colgroup>
-                <tbody>
-                    <tr>
-                        <td class="text-center font-weight-bold">1</td>
-                        <td class="font-weight-bold">Name</td>
-                        <td>
-                            <div style="display:flex;justify-content:space-between;">
-                                <strong>@f.Name</strong>
-                                @if (!string.IsNullOrEmpty(f.ImagePath))
-                                {
-                                    <img src="@f.ImagePath"
-                                         style="width:70px;height:85px;
-                                                object-fit:cover;border:1px solid #ccc;" />
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">2</td>
-                        <td class="font-weight-bold">Post</td>
-                        <td>@f.Designation</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">3</td>
-                        <td class="font-weight-bold">Email</td>
-                        <td>@(f.Email ?? "—")</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">4</td>
-                        <td class="font-weight-bold">Date of Birth</td>
-                        <td>@(f.DateOfBirth ?? "—")</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">5</td>
-                        <td class="font-weight-bold">Educational Qualification</td>
-                        <td>@(string.IsNullOrEmpty(f.Qualifications) ? "—" : f.Qualifications)</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">6</td>
-                        <td class="font-weight-bold">Webpage</td>
-                        <td>@(f.Website ?? "—")</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">7</td>
-                        <td class="font-weight-bold">Work Experience</td>
-                        <td>
-                            <table class="disc-table mb-2" style="font-size:10pt;">
-                                <tr><td style="width:100px;">Teaching</td>
-                                    <td>@f.TeachingYears Years</td></tr>
-                                <tr><td>Research</td><td>—</td></tr>
-                                <tr><td>Industry</td><td>—</td></tr>
-                                <tr><td>Others</td><td>—</td></tr>
-                            </table>
-                            @if (f.Experiences.Any())
-                            {
-                                <strong>Details:</strong>
-                                <table class="disc-table mt-1" style="font-size:10pt;">
-                                    <thead>
-                                        <tr>
-                                            <th>Sr.</th>
-                                            <th>Institute</th>
-                                            <th>Period</th>
-                                            <th>Experience</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @{ int esr = 1; }
-                                        @foreach (var e in f.Experiences)
-                                        {
-                                            <tr>
-                                                <td>@esr</td>
-                                                <td>@e.Organization</td>
-                                                <td>@e.Period</td>
-                                                <td>@e.Duration</td>
-                                            </tr>
-                                            esr++;
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">8</td>
-                        <td class="font-weight-bold">Area of Specializations</td>
-                        <td>@(f.AreaOfInterest ?? "—")</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">9</td>
-                        <td class="font-weight-bold">Subjects at UG Level</td>
-                        <td>@(f.UGSubjects.Any() ? string.Join(", ", f.UGSubjects) : "—")</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">10</td>
-                        <td class="font-weight-bold">Subjects at PG Level</td>
-                        <td>@(f.PGSubjects.Any() ? string.Join(", ", f.PGSubjects) : "—")</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">11</td>
-                        <td class="font-weight-bold">Research Guidance</td>
-                        <td>
-                            <table class="disc-table" style="font-size:10pt;">
-                                <thead>
-                                    <tr><th></th><th>Ongoing</th><th>Completed</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Master's Degree</td>
-                                        <td>@f.MastersOngoing</td>
-                                        <td>@f.MastersCompleted</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Ph.D.</td>
-                                        <td>@f.PhDOngoing</td>
-                                        <td>@f.PhDCompleted</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">12</td>
-                        <td class="font-weight-bold">Research Papers Published</td>
-                        <td>
-                            @{
-                                var intl = f.Publications.Where(p => p.Type == "International").ToList();
-                                var natl = f.Publications.Where(p => p.Type == "National").ToList();
-                                var conf = f.Publications.Where(p => p.Type == "Conference").ToList();
-                            }
-                            <table class="disc-table mb-2" style="font-size:10pt;">
-                                <thead>
-                                    <tr><th>Category</th><th>Total</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr><td>National Journals</td><td>@natl.Count</td></tr>
-                                    <tr><td>International Journals</td><td>@intl.Count</td></tr>
-                                    <tr><td>Conferences</td><td>@conf.Count</td></tr>
-                                </tbody>
-                            </table>
-                            @if (intl.Any())
-                            {
-                                <strong>Published in International Journal</strong>
-                                <table class="disc-table mt-1" style="font-size:9.5pt;">
-                                    <thead>
-                                        <tr>
-                                            <th>Sr.</th>
-                                            <th>Paper Title</th>
-                                            <th>Journal</th>
-                                            <th>Year</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var p in intl)
-                                        {
-                                            <tr>
-                                                <td>@p.SrNo</td>
-                                                <td>
-                                                    @p.Title
-                                                    @if (!string.IsNullOrEmpty(p.CoAuthors))
-                                                    {
-                                                        <br />
-                                                        <small class="text-muted">Co-Authors: @p.CoAuthors</small>
-                                                    }
-                                                </td>
-                                                <td>@(p.Journal ?? "—")</td>
-                                                <td>@(p.Year ?? "—")</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            @if (natl.Any())
-                            {
-                                <strong>Published in National Journal</strong>
-                                <table class="disc-table mt-1" style="font-size:9.5pt;">
-                                    <thead>
-                                        <tr><th>Sr.</th><th>Paper Title</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var p in natl)
-                                        {
-                                            <tr><td>@p.SrNo</td><td>@p.Title</td></tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            @if (conf.Any())
-                            {
-                                <strong>Conference Papers</strong>
-                                <table class="disc-table mt-1" style="font-size:9.5pt;">
-                                    <thead>
-                                        <tr><th>Sr.</th><th>Paper Title</th><th>Conference</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var p in conf)
-                                        {
-                                            <tr>
-                                                <td>@p.SrNo</td>
-                                                <td>@p.Title</td>
-                                                <td>@(p.Journal ?? "—")</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">13</td>
-                        <td class="font-weight-bold">No. of Consultancy Projects</td>
-                        <td>@f.ConsultancyCount</td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">14</td>
-                        <td class="font-weight-bold">Patents</td>
-                        <td>
-                            @if (f.Patents.Any())
-                            {
-                                <table class="disc-table" style="font-size:10pt;">
-                                    <thead>
-                                        <tr>
-                                            <th>Title</th>
-                                            <th>Application No.</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var p in f.Patents)
-                                        {
-                                            <tr>
-                                                <td>@p.Title</td>
-                                                <td>@(p.ApplicationNo ?? "—")</td>
-                                                <td>@p.Status</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            else { <span>—</span> }
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">15</td>
-                        <td class="font-weight-bold">Books Published</td>
-                        <td>
-                            @if (f.Books.Any())
-                            {
-                                <table class="disc-table" style="font-size:10pt;">
-                                    <thead>
-                                        <tr>
-                                            <th>Sr.</th>
-                                            <th>Title</th>
-                                            <th>Publisher</th>
-                                            <th>Year</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var b in f.Books)
-                                        {
-                                            <tr>
-                                                <td>@b.SrNo</td>
-                                                <td>@b.Title</td>
-                                                <td>@(b.Publisher ?? "—")</td>
-                                                <td>@(b.Year ?? "—")</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            else
-                            {
-                                <table class="disc-table" style="font-size:10pt;">
-                                    <tr>
-                                        <td>Sr. No.</td><td>Title</td>
-                                        <td>Publisher</td><td>Year</td>
-                                    </tr>
-                                    <tr><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                                </table>
-                            }
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">16</td>
-                        <td class="font-weight-bold">Training</td>
-                        <td>
-                            @if (f.Trainings.Any())
-                            {
-                                <table class="disc-table" style="font-size:10pt;">
-                                    <thead>
-                                        <tr><th>Sr.</th><th>Training Title</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        @{ int tsr = 1; }
-                                        @foreach (var t in f.Trainings)
-                                        {
-                                            <tr><td>@tsr</td><td>@t</td></tr>
-                                            tsr++;
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            else { <span>—</span> }
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">17</td>
-                        <td class="font-weight-bold">Seminars / Workshops</td>
-                        <td>
-                            @if (f.Seminars.Any())
-                            {
-                                <table class="disc-table" style="font-size:10pt;">
-                                    <thead>
-                                        <tr><th>Sr.</th><th>Title</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        @{ int ssr = 1; }
-                                        @foreach (var s in f.Seminars)
-                                        {
-                                            <tr><td>@ssr</td><td>@s</td></tr>
-                                            ssr++;
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            else { <span>—</span> }
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-center font-weight-bold">18</td>
-                        <td class="font-weight-bold">Membership</td>
-                        <td>
-                            @if (f.Memberships.Any())
-                            {
-                                <table class="disc-table" style="font-size:10pt;">
-                                    <thead>
-                                        <tr>
-                                            <th>Sr.</th>
-                                            <th>Community / Body</th>
-                                            <th>Type</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @{ int msr = 1; }
-                                        @foreach (var m in f.Memberships)
-                                        {
-                                            <tr>
-                                                <td>@msr</td>
-                                                <td>@m.Community</td>
-                                                <td>@m.MembershipType</td>
-                                            </tr>
-                                            msr++;
-                                        }
-                                    </tbody>
-                                </table>
-                            }
-                            else { <span>—</span> }
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    }
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 7 — FEE STRUCTURE
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Fee Structure</h3>
-@if (!string.IsNullOrWhiteSpace(Model.FeeStructureHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.FeeStructureHtml)</div>
-}
-else
-{
-    <p class="empty-note">Fee structure content not added yet.</p>
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 8 — ADMISSION
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Admission</h3>
- 
-<h4 class="sub-section-title">Admission Process</h4>
-@if (!string.IsNullOrWhiteSpace(Model.AdmissionProcessHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.AdmissionProcessHtml)</div>
-}
-else { <p class="empty-note">Content not added yet.</p> }
- 
-<h4 class="sub-section-title">Criteria & Weightages for Admission</h4>
-@if (!string.IsNullOrWhiteSpace(Model.CriteriaWeightagesHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.CriteriaWeightagesHtml)</div>
-}
-else { <p class="empty-note">Content not added yet.</p> }
- 
-<h4 class="sub-section-title">List of Applicants</h4>
-@if (!string.IsNullOrWhiteSpace(Model.ApplicantListHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.ApplicantListHtml)</div>
-}
-else { <p class="empty-note">Content not added yet.</p> }
- 
-<h4 class="sub-section-title">Result of Admission under Management / Vacant Seats</h4>
-@if (!string.IsNullOrWhiteSpace(Model.ManagementSeatsHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.ManagementSeatsHtml)</div>
-}
-else { <p class="empty-note">Content not added yet.</p> }
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 9 — INFRASTRUCTURE
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Infrastructural Information</h3>
- 
-@{
-    void InfraTable(string label,
-        List<GECPatan.Admin.Models.ViewModels.InfrastructureRowVM> rows)
-    {
-        <h4 class="sub-section-title">@label</h4>
-        if (rows.Any())
-        {
-            <table class="disc-table">
-                <thead>
-                    <tr>
-                        <th>Sr.</th>
-                        <th>Room Type</th>
-                        <th>Area (sq.m)</th>
-                        <th>Building Name</th>
-                        <th>Department</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @{
-                        int r = 1;
-                    }
-                    @foreach (var i in rows)
-                    {
-                        <tr>
-                            <td>@r</td>
-                            <td>@i.RoomType</td>
-                            <td>@i.AreaSqm</td>
-                            <td>@i.BuildingName</td>
-                            <td>@i.DeptName</td>
-                        </tr>
-                        r++;
-                    }
-                </tbody>
-            </table>
-        }
-        else
-        {
-            <p class="empty-note">No @label.ToLower() records added.</p>
-        }
-    }
-}
- 
-@{ InfraTable("Classroom Details", Model.Classrooms); }
-@{ InfraTable("Tutorial Rooms", Model.TutorialRooms); }
-@{ InfraTable("Laboratories", Model.Laboratories); }
-@{ InfraTable("Drawing Halls", Model.DrawingHalls); }
-@if (Model.OtherInfra.Any())
-{
-    InfraTable("Other Infrastructure", Model.OtherInfra);
-}
- 
-@if (!string.IsNullOrWhiteSpace(Model.InfrastructureInfoHtml))
-{
-    <h4 class="sub-section-title">Additional Infrastructural Information</h4>
-    <div class="narrative-content">@Html.Raw(Model.InfrastructureInfoHtml)</div>
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 10 — LIBRARY
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Library</h3>
-@if (!string.IsNullOrWhiteSpace(Model.LibraryInfoHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.LibraryInfoHtml)</div>
-}
-else
-{
-    <p class="empty-note">Library information not added yet.</p>
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 11 — DEPT EQUIPMENT
-═══════════════════════════════════════════════════════════ -->
-<h3 class="section-title">@Sec(). Department-wise List of Major Equipment in Laboratories/Workshops</h3>
-@foreach (var eq in Model.DeptEquipments)
-{
-    <h4 class="dept-title">@eq.DeptName</h4>
-    @if (!string.IsNullOrWhiteSpace(eq.EquipmentHtml))
-    {
-        <div class="narrative-content">@Html.Raw(eq.EquipmentHtml)</div>
-    }
-    else
-    {
-        <p class="empty-note">Equipment list not added for this department.</p>
-    }
-}
- 
-<!-- ══════════════════════════════════════════════════════════
-     SECTION 12 — BEST PRACTICES
-═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<h3 class="section-title">@Sec(). Best Practices Adopted (if any)</h3>
-@if (!string.IsNullOrWhiteSpace(Model.BestPracticesHtml))
-{
-    <div class="narrative-content">@Html.Raw(Model.BestPracticesHtml)</div>
-}
-else
-{
-    <p class="empty-note">Best practices content not added yet.</p>
-}
+        // open a tab directly from the URL, e.g. /principal#tab-experience
+        if (location.hash) show(location.hash.substring(1));
+    })();
+</script> *@
