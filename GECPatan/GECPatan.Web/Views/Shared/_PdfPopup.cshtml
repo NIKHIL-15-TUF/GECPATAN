@@ -1,0 +1,9 @@
+@* Shared popup (PDF viewer + faculty details). Rendered ONCE from _Layout.cshtml.
+   Behaviour lives in ~/js/pdf-popup.js, styling in ~/css/pdf-popup.css.
+   Open from any page with:  onclick="loadPdf('url','Title')"  *@
+<a id="lnkPopup" href="#animatedModal" class="popup-trigger hidden" data-target="#popup"></a>
+<div id="popup" class="popup">
+    <h2 id="newsname"></h2>
+    <div id="pdfreader"></div>
+    <span class="popup-btn-close" title="Close">&times;</span>
+</div>

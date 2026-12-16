@@ -38,6 +38,8 @@ namespace GECPatan.Web.Controllers
             var f = await _facilities.GetFacilityDetailAsync(id, ct);
             if (f == null) return NotFound();
 
+            var apiBaseUrl = _config["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty;
+
             var vm = new FacilityViewModel
             {
                 Id = f.Id,
@@ -50,8 +52,8 @@ namespace GECPatan.Web.Controllers
                 Visions = f.Visions,
                 Missions = f.Missions,
                 Members = f.Members,
-                DynamicSections = f.DynamicSections,
-                ApiBaseUrl = _config["Api:BaseUrl"]
+                DynamicSections = DynamicSectionMapper.ToViewModels(f.DynamicSections, apiBaseUrl),
+                ApiBaseUrl = apiBaseUrl
             };
 
             ViewBag.Title = f.Title;

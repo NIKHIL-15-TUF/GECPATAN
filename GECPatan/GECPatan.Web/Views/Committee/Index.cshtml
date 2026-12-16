@@ -4,17 +4,6 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = Model.Title;
 
-    var dynamicSections = Model.DynamicSections
-        .Where(s => !string.IsNullOrWhiteSpace(s.Title))
-        .OrderBy(s => s.DisplayOrder)
-        .ToList();
-
-    string SafeId(string title)
-    {
-        return "Sec_" + System.Text.RegularExpressions.Regex
-            .Replace(title ?? "", @"[^a-zA-Z0-9]", "");
-    }
-
     // Files/images here are served by GECPatan.Api's static file middleware,
     // not by this Web app -- same reasoning as ResolveApiFileUrl in
     // Department/Index.cshtml.
@@ -92,17 +81,8 @@
             {
                 <a href="@Url.Action("Index", "Documents", new { id = Model.Id })" target="_blank"><button class="tablinks">@Model.TabDocuments</button></a>
             }
-            @foreach (var sec in dynamicSections)
-            {
-                var sid = SafeId(sec.Title);
-
-                <button class="tablinks"
-                        onclick="@(!string.IsNullOrWhiteSpace(sec.ExternalUrl)
-                                                       ? $"window.open('{sec.ExternalUrl}', '_blank', 'noopener,noreferrer')"
-                                                       : $"openTab(event, '{sid}')")">
-                    @sec.Title
-                </button>
-            }
+            // Razor local function: use RenderPartial (tag helpers/await are not reliable here)
+            Html.RenderPartial("_DynamicSectionTabs", Model.DynamicSections);
         }
     }
 
@@ -488,59 +468,8 @@
         </div>
     }
 
-    <!-- DYNAMIC SECTIONS (anything the CMS adds generically) -->
-    @foreach (var sec in dynamicSections)
-    {
-        var sid = SafeId(sec.Title);
-        <div id="@sid" class="tabcontent">
-            <div class="box">
-                <div class="boxinfo">
-                    @if (!string.IsNullOrWhiteSpace(sec.HtmlContent))
-                    {
-                        @Html.Raw(sec.HtmlContent)
-                    }
-                </div>
-
-                @{
-                    var secFiles = sec.Files.Where(f => !string.IsNullOrEmpty(f.FilePath)).OrderBy(f => f.DisplayOrder).ToList();
-                }
-                @if (secFiles.Any())
-                {
-                    <ul class="Activitesfile">
-                        @foreach (var file in secFiles)
-                        {
-                            <li>
-                                @if ((file.FileType ?? "").ToUpper() == "PDF")
-                                {
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(file.FilePath)','@file.Title')">
-                                        <i class="fa fa-file-pdf-o" aria-hidden="true"></i> @file.Title
-                                    </a>
-                                }
-                                else
-                                {
-                                    <a href="@ResolveApiFileUrl(file.FilePath)" download>
-                                        <i class="fa @((file.FileType ?? "").ToUpper() == "WORD" ? "fa-file-word-o" : "fa-file-excel-o")" aria-hidden="true"></i>
-                                        @file.Title
-                                    </a>
-                                }
-                            </li>
-                        }
-                    </ul>
-                }
-                else if (!string.IsNullOrEmpty(sec.FilePath))
-                {
-                    <ul>
-                        <li class="minheight">
-                            <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(sec.FilePath)','@sec.FileName')">
-                                <i class="fa fa-file-pdf-o fabig" aria-hidden="true"></i>
-                                @sec.FileName
-                            </a>
-                        </li>
-                    </ul>
-                }
-            </div>
-        </div>
-    }
+    <!-- DYNAMIC SECTIONS (CMS-driven tabs; shared partial) -->
+    <partial name="_DynamicSectionContent" model="Model.DynamicSections" />
 </div>
 
 @if (!string.IsNullOrWhiteSpace(Model.Tagline))
@@ -550,58 +479,6 @@
             @Html.Raw(Model.Tagline)
         </div>
     </div>
-}
-
-<a id="lnkPopup" href="#animatedModal" class="popup-trigger hidden" data-target="#popup"></a>
-<div id="popup" class="popup">
-    <h2 id="newsname"></h2>
-    <div id="pdfreader" style="height:600px"></div>
-    <span class="popup-btn-close">&times;</span>
-</div>
-
-@section scripts {
-    <script src="@Url.Content("~/js/pdfobject/pdfobject.min.js")"></script>
-
-    <script>
-        function loadPdf(path, name) {
-        if (path && path.trim() !== '') {
-        $("#newsname").text(name);
-        popupOpenClose($("#popup"));
-        PDFObject.embed(path, "#pdfreader");
-        }
-        }
-
-        function popupOpenClose(popup) {
-        if ($(".wrapper", popup).length == 0) {
-        $(popup).wrapInner("<div class='wrapper'></div>");
-        }
-        $(popup).show();
-        $(popup).click(function (e) {
-        if (e.target == this && $(popup).is(':visible')) {
-        $(popup).hide();
-        resetPopUpScroll();
-        }
-        });
-        $(popup).find(".popup-btn-close").on("click", function () {
-        if ($(".formElementError").is(':visible')) {
-        $(".formElementError").remove();
-        }
-        $(popup).hide();
-        resetPopUpScroll();
-        });
-        }
-
-        function resetPopUpScroll() {
-        $("#pdfreader").scrollTop(0);
-        }
-
-        $(document).ready(function () {
-        $(".popup-trigger").on("click", function () {
-        popupOpenClose($($(this).data('target')));
-        resetPopUpScroll();
-        });
-        });
-    </script>
 }
 
 @section styles {

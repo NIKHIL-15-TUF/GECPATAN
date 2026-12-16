@@ -1,0 +1,18 @@
+﻿@* Tab buttons for CMS dynamic sections.
+   Model: IEnumerable<GECPatan.Web.Models.DynamicSectionViewModel>
+   Usage (inside the page's .tab / .tab-xs containers, after the fixed tabs):
+       <partial name="_DynamicSectionTabs" model="Model.DynamicSections" />
+   Pairs with _DynamicSectionContent, which renders the matching panels. *@
+@model IEnumerable<GECPatan.Web.Models.DynamicSectionViewModel>
+
+@foreach (var sec in Model)
+{
+    if (sec.IsExternal)
+    {
+        <a href="@sec.ExternalUrl" target="_blank" rel="noopener noreferrer"><button type="button" class="tablinks">@sec.Title</button></a>
+    }
+    else
+    {
+        <button type="button" class="tablinks" onclick="openTab(event, '@sec.TabId')">@sec.Title</button>
+    }
+}

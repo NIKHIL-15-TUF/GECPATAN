@@ -22,7 +22,7 @@
 <div class="clearfix margin_top2"></div>
 <div class="content_fullwidth">
     <div class="full-container">
- 
+
         @if (Model.HasImages)
         {
             <div class="one_half">
@@ -40,7 +40,7 @@
                 </div>
             </div>
             <!-- end section -->
- 
+
             <div class="one_half last text-justify">
                 <div class="stcode_title5">
                     <h3 class="nmb"><strong>@Model.Title</strong></h3>
@@ -59,48 +59,26 @@
             </div>
             <!-- end section -->
         }
- 
+
         @if (Model.DynamicSections.Any())
         {
             <div class="clearfix marb12"></div>
- 
+
             @foreach (var sec in Model.DynamicSections)
             {
-                <div class="full_width dynamic-section mb-4">
-                    <div class="stcode_title5">
-                        <h4 class="nmb"><strong>@sec.Title</strong></h4>
-                    </div>
- 
-                    @if (!string.IsNullOrWhiteSpace(sec.HtmlContent))
+                <div id="@sec.TabId" class="full_width dynamic-section mb-4">
+                    @if (!sec.IsExternal)
                     {
-                        <p>@Html.Raw(sec.HtmlContent)</p>
+                        <div class="stcode_title5">
+                            <h4 class="nmb"><strong>@sec.Title</strong></h4>
+                        </div>
                     }
- 
-                    @if (!string.IsNullOrWhiteSpace(sec.FilePath))
-                    {
-                        <p>
-                            <a href="@sec.FilePath" target="_blank" class="btn btn-sm btn-primary">
-                                <i class="fa fa-download"></i> @(sec.FileName ?? "Download")
-                            </a>
-                        </p>
-                    }
- 
-                    @if (sec.Files.Any())
-                    {
-                        <ul class="list-unstyled">
-                            @foreach (var f in sec.Files)
-                            {
-                                <li>
-                                    <a href="@f.FilePath" target="_blank">
-                                        <i class="fa fa-file"></i> @(f.Title ?? f.FilePath)
-                                    </a>
-                                </li>
-                            }
-                        </ul>
-                    }
+                    <partial name="_DynamicSectionBody" model="sec" />
                 </div>
+                <div class="clearfix marb12"></div>
             }
+            <partial name="_DynamicSectionAssets" />
         }
- 
+
     </div>
 </div>

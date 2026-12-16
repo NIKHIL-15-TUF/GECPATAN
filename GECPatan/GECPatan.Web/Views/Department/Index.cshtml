@@ -4,17 +4,6 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = Model.Title;
 
-    var dynamicSections = Model.DynamicSections
-     .Where(s => !string.IsNullOrWhiteSpace(s.Title))
-     .OrderBy(s => s.DisplayOrder)
-     .ToList();
-
-    string SafeId(string title)
-    {
-        return "Sec_" + System.Text.RegularExpressions.Regex
-            .Replace(title ?? "", @"[^a-zA-Z0-9]", "");
-    }
-
     string ResolveApiFileUrl(string? path)
     {
         if (string.IsNullOrWhiteSpace(path))
@@ -87,17 +76,8 @@
             {
                 <button class="tablinks" onclick="openTab(event, 'Achievements')">Achievements</button>
             }
-            @foreach (var sec in dynamicSections)
-            {
-                var sid = SafeId(sec.Title);
-
-                <button class="tablinks"
-                        onclick="@(!string.IsNullOrWhiteSpace(sec.ExternalUrl)
-                                   ? $"window.open('{sec.ExternalUrl}', '_blank', 'noopener,noreferrer')"
-                                   : $"openTab(event, '{sid}')")">
-                    @sec.Title
-                </button>
-            }
+            // Razor local function: use RenderPartial (tag helpers/await are not reliable here)
+            Html.RenderPartial("_DynamicSectionTabs", Model.DynamicSections);
         }
     }
 
@@ -527,10 +507,7 @@
                                         </ul>
                                         <div class="clearfix margin_top1"></div>
 
-
-
                                         <div class="image_section">
-
 
                                             <div class="col-sm-2 ">
                                                 @if (!string.IsNullOrEmpty(item.ImagePath))
@@ -557,10 +534,7 @@
                                         </ul>
                                         <div class="clearfix margin_top1"></div>
 
-
-
                                         <div class="image_section">
-
 
                                             <div class="col-sm-2 ">
                                                 @if (!string.IsNullOrEmpty(item.ImagePath))
@@ -578,7 +552,6 @@
                             </td>
                         </tr>
 
-
                         count++;
 
                     }
@@ -592,72 +565,8 @@
 
     </div>
 
-    <!-- DYNAMIC SECTIONS (Achievements / Newsletter / Calendar / anything else the CMS adds) -->
-    @foreach (var sec in dynamicSections)
-    {
-        var sid = SafeId(sec.Title);
-        <div id="@sid" class="tabcontent">
-            <div class="box">
-                <div class="boxinfo">
-                    @if (!string.IsNullOrWhiteSpace(sec.HtmlContent))
-                    {
-                         <ul>
-                            <li class="minheight">
-                                <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(sec.FilePath)','@sec.FileName')">
-                                    <i class="fa fa-file-pdf-o fabig" aria-hidden="true"></i>
-                                    @sec.FileName
-                                </a>
-                            </li>
-                        </ul>
-                    }
-                </div>
-
-                @{
-                    var secFiles = sec.Files.Where(f => !string.IsNullOrEmpty(f.FilePath)).OrderBy(f => f.DisplayOrder).ToList();
-                }
-                @if (secFiles.Any())
-                {
-                    <ul class="Activitesfile">
-                        @foreach (var file in secFiles)
-                        {
-                            <li>
-                                @if ((file.FileType ?? "").ToUpper() == "PDF")
-                                {
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(file.FilePath)','@file.Title')">
-                                        <i class="fa fa-file-pdf-o" aria-hidden="true"></i> @file.Title
-                                    </a>
-                                }
-                                else
-                                {
-                                    <a href="@ResolveApiFileUrl(file.FilePath)" download>
-                                        <i class="fa @((file.FileType ?? "").ToUpper() == "WORD" ? "fa-file-word-o" : "fa-file-excel-o")" aria-hidden="true"></i>
-                                        @file.Title
-                                    </a>
-                                }
-                            </li>
-                        }
-                    </ul>
-                }
-                else if (!string.IsNullOrEmpty(sec.FilePath))
-                {
-                    <ul>
-                        <li class="minheight">
-                            <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(sec.FilePath)','@sec.FileName')">
-                                <i class="fa fa-file-pdf-o fabig" aria-hidden="true"></i>
-                                @sec.FileName
-                            </a>
-                        </li>
-                    </ul>
-                }
-                @* else if (!string.IsNullOrWhiteSpace(sec.ExternalUrl))
-                {
-                    <a href="@sec.ExternalUrl" target="_blank" rel="noopener noreferrer">
-                        @sec.Title
-                    </a>
-                } *@
-            </div>
-        </div>
-    }
+    <!-- DYNAMIC SECTIONS (CMS-driven tabs; shared partial) -->
+    <partial name="_DynamicSectionContent" model="Model.DynamicSections" />
 </div>
 
 @if (!string.IsNullOrWhiteSpace(Model.Tagline))
@@ -670,17 +579,8 @@
     </div>
 }
 
-<a id="lnkPopup" href="#animatedModal" class="popup-trigger hidden" data-target="#popup"></a>
-<div id="popup" class="popup">
-    <h2 id="newsname"></h2>
-    <div id="pdfreader" style="height:600px"></div>
-    <span class="popup-btn-close">&times;</span>
-</div>
-
 @section scripts {
     <script src="@Url.Content("~/js/loopslider/jquery.loopslider.js")"></script>
-    <script src="@Url.Content("~/js/pdfobject/pdfobject.min.js")"></script>
-
     <script>
         $(function () {
         $('#slider').loopSlider({
@@ -720,58 +620,6 @@
         })(jQuery);
     </script>
 
-    <script>
-        // Loads the faculty-detail partial (Faculty/Details/{id}) into the
-        // shared popup. This was missing entirely before, which is why
-        // "KNOW MORE" on staff cards did nothing -- the onclick called a
-        // function that didn't exist.
-        function loadFacultyinfo(url) {
-        if (url && url.trim() !== '') {
-        $("#newsname").text('');
-        popupOpenClose($("#popup"));
-        $("#pdfreader").load(url);
-        }
-        }
-
-        function loadPdf(path, name) {
-        if (path && path.trim() !== '') {
-        $("#newsname").text(name);
-        popupOpenClose($("#popup"));
-        PDFObject.embed(path, "#pdfreader");
-        }
-        }
-
-        function popupOpenClose(popup) {
-        if ($(".wrapper", popup).length == 0) {
-        $(popup).wrapInner("<div class='wrapper'></div>");
-        }
-        $(popup).show();
-        $(popup).click(function (e) {
-        if (e.target == this && $(popup).is(':visible')) {
-        $(popup).hide();
-        resetPopUpScroll();
-        }
-        });
-        $(popup).find(".popup-btn-close").on("click", function () {
-        if ($(".formElementError").is(':visible')) {
-        $(".formElementError").remove();
-        }
-        $(popup).hide();
-        resetPopUpScroll();
-        });
-        }
-
-        function resetPopUpScroll() {
-        $("#pdfreader").scrollTop(0);
-        }
-
-        $(document).ready(function () {
-        $(".popup-trigger").on("click", function () {
-        popupOpenClose($($(this).data('target')));
-        resetPopUpScroll();
-        });
-        });
-    </script>
 }
 
 @section styles {
@@ -784,13 +632,7 @@
         border-radius: 15px;
         }
 
-        #pdfreader {
-        max-height: 600px;
-        overflow-y: scroll;
-        scrollbar-width: thin;
-        }
-
-        .read-more-container {
+.read-more-container {
         margin-top: 15px;
         }
 
@@ -852,6 +694,8 @@
         padding: 6px 10px;
         border: 1px solid #e5e5e5;
         }
+
+
     </style>
 
     <link rel="stylesheet" href="~/css/graph.css" />

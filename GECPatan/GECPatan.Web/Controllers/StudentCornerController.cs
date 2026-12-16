@@ -73,9 +73,11 @@ namespace GECPatan.Web.Controllers
             // Default member image served by the Web app itself.
             var defaultMemberImage = $"{Request.Scheme}://{Request.Host}/images/member/1000.jpg";
 
+            var apiBaseUrl = _configuration["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty;
+
             var vm = new ClubDetailsViewModel
             {
-                ApiBaseUrl = _configuration["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty,
+                ApiBaseUrl = apiBaseUrl,
                 Id = club.Id,
                 Title = club.Title,
                 About = club.About,
@@ -98,7 +100,7 @@ namespace GECPatan.Web.Controllers
                     .ToList(),
 
                 SubObjectives = club.Objectives,
-                DynamicSections = club.DynamicSections,
+                DynamicSections = DynamicSectionMapper.ToViewModels(club.DynamicSections, apiBaseUrl),
                 Activities = activities
             };
 

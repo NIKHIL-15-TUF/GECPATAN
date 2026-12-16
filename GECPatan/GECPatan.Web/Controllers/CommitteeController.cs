@@ -27,9 +27,11 @@ namespace GECPatan.Web.Controllers
 
             var activities = await _api.GetActivitiesAsync(id, ct);
 
+            var apiBaseUrl = _configuration["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty;
+
             var vm = new CommitteeViewModel
             {
-                ApiBaseUrl = _configuration["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty,
+                ApiBaseUrl = apiBaseUrl,
                 Id = committee.Id,
                 Title = committee.Title,
                 About = committee.About,
@@ -64,7 +66,7 @@ namespace GECPatan.Web.Controllers
                 Members = committee.Members,
                 AdditionalMemberGroups = committee.AdditionalMemberGroups,
                 Activities = activities,
-                DynamicSections = committee.DynamicSections
+                DynamicSections = DynamicSectionMapper.ToViewModels(committee.DynamicSections, apiBaseUrl)
             };
 
             return View(vm);

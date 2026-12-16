@@ -1,0 +1,125 @@
+﻿@* Renders the body of ONE dynamic section according to its SectionType:
+     RichText     formatted HTML from the editor (links, headings, ...)
+     PDFViewer    PDF opens directly in a new tab (one PDF = link tab; several = list of links)
+     ImageGallery grid of images with lightbox
+     FileList     files listed like the Time Table; PDFs open in the PDF popup
+     Table        HTML table (made responsive)
+     ExternalLink button that opens the site in a new tab (normally shown as a tab link)
+   Unknown/legacy types fall back to: HTML + file list + single file.
+   Model: GECPatan.Web.Models.DynamicSectionViewModel *@
+@model GECPatan.Web.Models.DynamicSectionViewModel
+
+@{
+    var hasHtml = !string.IsNullOrWhiteSpace(Model.HtmlContent);
+    var pdfs = Model.AllPdfs().ToList();
+    var images = Model.AllImages().ToList();
+
+    // The section's single FilePath, shaped like a list entry so it renders through the same file list.
+    List<GECPatan.Web.Models.DynamicSectionFileViewModel> SingleFile() => new()
+    {
+        new GECPatan.Web.Models.DynamicSectionFileViewModel
+        {
+            Url = Model.FileUrl ?? string.Empty,
+            Title = Model.FileName ?? Model.Title,
+            IsPdf = Model.FileIsPdf,
+            IsImage = Model.FileIsImage,
+            IconClass = Model.FileIsPdf ? "fa-file-pdf-o" : "fa-file-o"
+        }
+    };
+}
+
+@if (Model.IsExternal)
+{
+    @* ExternalLink and single-PDF PDFViewer: normally rendered as a tab link; this is the stacked-page (ContentPage) form *@
+    <p><a class="dyn-btn" href="@Model.ExternalUrl" target="_blank" rel="noopener noreferrer">
+        <i class="fa @(Model.SectionType == "PDFViewer" ? "fa-file-pdf-o" : "fa-external-link")" aria-hidden="true"></i> @Model.Title
+    </a></p>
+    return;
+}
+
+@switch (Model.SectionType)
+{
+    case "RichText":
+        if (hasHtml)
+        {
+            <div class="dyn-richtext text-justify">@Html.Raw(Model.HtmlContent)</div>
+        }
+        break;
+
+    case "Table":
+        if (hasHtml)
+        {
+            <div class="dyn-table table-responsive">@Html.Raw(Model.HtmlContent)</div>
+        }
+        break;
+
+    case "PDFViewer":
+        if (hasHtml)
+        {
+            <div class="dyn-richtext text-justify">@Html.Raw(Model.HtmlContent)</div>
+        }
+        if (pdfs.Any())
+        {
+            @* several PDFs: Time Table style list, every one opens in a new tab *@
+            <div class="client_logos3">
+                <ul>
+                    @foreach (var pdf in pdfs)
+                    {
+                        <li class="minheight"><a href="@pdf.Url" target="_blank" rel="noopener">
+                            <i class="fa fa-file-pdf-o fabig" aria-hidden="true"></i>
+                            @pdf.Title
+                        </a></li>
+                    }
+                </ul>
+            </div>
+        }
+        break;
+
+    case "ImageGallery":
+        if (hasHtml)
+        {
+            <div class="dyn-richtext text-justify">@Html.Raw(Model.HtmlContent)</div>
+        }
+        if (images.Any())
+        {
+            <div class="dyn-gallery">
+                @foreach (var img in images)
+                {
+                    <a href="@img.Url" class="dyn-gallery-item" data-dyn-lightbox="g@(Model.Id)" data-caption="@img.Title" title="@img.Title">
+                        <img src="@img.Url" alt="@img.Title" loading="lazy" onerror="this.parentElement.style.display='none'" />
+                    </a>
+                }
+            </div>
+        }
+        break;
+
+    case "FileList":
+        if (hasHtml)
+        {
+            <div class="dyn-richtext text-justify">@Html.Raw(Model.HtmlContent)</div>
+        }
+        <partial name="_DynamicSectionFileList" model="Model.Files" />
+        if (!Model.Files.Any() && Model.HasSingleFile)
+        {
+            <partial name="_DynamicSectionFileList" model="SingleFile()" />
+        }
+        break;
+
+    case "ExternalLink":
+        break; // rendered by the IsExternal branch above
+
+    default:
+        if (hasHtml)
+        {
+            <div class="dyn-richtext text-justify">@Html.Raw(Model.HtmlContent)</div>
+        }
+        if (Model.Files.Any())
+        {
+            <partial name="_DynamicSectionFileList" model="Model.Files" />
+        }
+        else if (Model.HasSingleFile)
+        {
+            <partial name="_DynamicSectionFileList" model="SingleFile()" />
+        }
+        break;
+}

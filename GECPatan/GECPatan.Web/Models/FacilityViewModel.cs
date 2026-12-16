@@ -20,7 +20,7 @@ namespace GECPatan.Web.Models
         public List<string> Visions { get; set; } = new();
         public List<string> Missions { get; set; } = new();
         public List<FacilityMemberDTO> Members { get; set; } = new();
-        public List<DynamicSectionDTO> DynamicSections { get; set; } = new();
+        public List<DynamicSectionViewModel> DynamicSections { get; set; } = new();
 
         public string? ApiBaseUrl { get; set; }
     }
