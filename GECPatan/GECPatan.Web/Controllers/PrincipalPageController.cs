@@ -14,7 +14,7 @@ namespace GECPatan.Web.Controllers
         public PrincipalPageController(IPrincipalApiService principalService)
             => _principalService = principalService;
 
-        [HttpGet("")]
+        [HttpGet("Index")]
         public async Task<IActionResult> Index(CancellationToken ct)
         {
             ViewData["Title"] = "Principal";

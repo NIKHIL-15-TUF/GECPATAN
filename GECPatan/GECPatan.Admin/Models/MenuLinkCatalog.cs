@@ -17,6 +17,7 @@
         public static readonly InternalPageInfo[] InternalPages =
         {
             new("Home/Index",                  "Home",                 "General"),
+            new("Principal/Index",             "Principal",            "General"),
             new("ContactUs/Index",             "Contact Us",           "General"),
             new("Gallery/Index",               "Gallery",              "General"),
             new("Institute/NewsLetter",        "News Letter",          "General"),
