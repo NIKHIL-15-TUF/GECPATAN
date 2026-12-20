@@ -1,9 +1,17 @@
-﻿@model GECPatan.Web.Models.AchievementsViewModel
+@model GECPatan.Web.Models.AchievementsViewModel
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Achievements";
+
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
+
+    // Page-heading background from the admin "Title Image" (falls back to the CSS class background)
+    string TitleBgStyle()
+        => string.IsNullOrWhiteSpace(Model.TitleImagePath)
+            ? string.Empty
+            : $"background: #999 url('{ResolveApiFileUrl(Model.TitleImagePath)}') no-repeat center top; background-size: cover;";
 }
-<div class="page_title3 placement_title">
+<div class="page_title3 placement_title" style="@TitleBgStyle()">
     <div class="full-container">
 
         <h1>

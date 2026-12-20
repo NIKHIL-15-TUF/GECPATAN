@@ -1,4 +1,5 @@
 ﻿using GECPatan.Web.Models;
+using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,11 +9,13 @@ namespace GECPatan.Web.Controllers
     {
         private readonly IFacilityApiService _facilities;
         private readonly IConfiguration _config;
+        private readonly IUploadUrlResolver _uploads;
 
-        public FacilitiesController(IFacilityApiService facilities, IConfiguration config)
+        public FacilitiesController(IFacilityApiService facilities, IConfiguration config, IUploadUrlResolver uploads)
         {
             _facilities = facilities;
             _config = config;
+            _uploads = uploads;
         }
 
         // GET /Facilities
@@ -52,7 +55,7 @@ namespace GECPatan.Web.Controllers
                 Visions = f.Visions,
                 Missions = f.Missions,
                 Members = f.Members,
-                DynamicSections = DynamicSectionMapper.ToViewModels(f.DynamicSections, apiBaseUrl),
+                DynamicSections = DynamicSectionMapper.ToViewModels(f.DynamicSections, _uploads),
                 ApiBaseUrl = apiBaseUrl
             };
 

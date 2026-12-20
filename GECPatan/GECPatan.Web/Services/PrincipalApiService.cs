@@ -1,4 +1,5 @@
 using System.Net;
+using GECPatan.Web.Services.Uploads;
 using System.Net.Http.Json;
 using System.Text.Json;
 using GECPatan.Web.Models;
@@ -11,9 +12,11 @@ namespace GECPatan.Web.Services
 
         private readonly HttpClient _http;
         private readonly ILogger<PrincipalApiService> _logger;
+        private readonly IUploadUrlResolver _uploads;
 
-        public PrincipalApiService(HttpClient http, ILogger<PrincipalApiService> logger)
+        public PrincipalApiService(HttpClient http, ILogger<PrincipalApiService> logger, IUploadUrlResolver uploads)
         {
+            _uploads = uploads;
             _http = http;
             _logger = logger;
         }
@@ -32,12 +35,12 @@ namespace GECPatan.Web.Services
                 var vm = await response.Content.ReadFromJsonAsync<PrincipalViewModel>(JsonOpts, ct);
                 if (vm != null)
                 {
-                    vm.PhotoPath = ToAbsoluteUrl(vm.PhotoPath);   // relative path would resolve against the Web host -> 404
+                    vm.PhotoPath = _uploads.ResolveOrNull(vm.PhotoPath);   // /uploads/* is served by Admin
                     foreach (var s in vm.DynamicSections)
                     {
-                        s.FilePath = ToAbsoluteUrl(s.FilePath);
-                        s.HtmlContent = AbsolutizeHtml(s.HtmlContent);
-                        foreach (var f in s.Files) f.FilePath = ToAbsoluteUrl(f.FilePath) ?? string.Empty;
+                        s.FilePath = _uploads.ResolveOrNull(s.FilePath);
+                        s.HtmlContent = _uploads.ResolveHtml(s.HtmlContent);
+                        foreach (var f in s.Files) f.FilePath = _uploads.Resolve(f.FilePath);
                     }
                 }
                 return vm;
@@ -48,36 +51,6 @@ namespace GECPatan.Web.Services
                 _logger.LogError(ex, "Failed to load principal from the API.");
                 return null;
             }
-        }
-
-        // Rich-text sections come from the editor with site-relative links such as src="/uploads/x.png".
-        // Point images (src) and uploaded files (href="/uploads/...") at the Api host so they don't 404 on Web.
-        private static readonly System.Text.RegularExpressions.Regex HtmlUrlRx = new(
-            "(?<attr>src|href)=\"(?<url>/(?!/)[^\"]*)\"",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
-
-        private string? AbsolutizeHtml(string? html)
-        {
-            if (string.IsNullOrWhiteSpace(html) || _http.BaseAddress == null) return html;
-            return HtmlUrlRx.Replace(html, m =>
-            {
-                var attr = m.Groups["attr"].Value;
-                var url = m.Groups["url"].Value;
-                if (attr.Equals("href", StringComparison.OrdinalIgnoreCase) &&
-                    !url.StartsWith("/uploads", StringComparison.OrdinalIgnoreCase))
-                    return m.Value;                       // leave normal site links alone
-                return $"{attr}=\"{ToAbsoluteUrl(url)}\"";
-            });
-        }
-
-        private string? ToAbsoluteUrl(string? path)
-        {
-            if (string.IsNullOrWhiteSpace(path)) return null;
-            if (Uri.TryCreate(path, UriKind.Absolute, out var abs) &&
-                (abs.Scheme == Uri.UriSchemeHttp || abs.Scheme == Uri.UriSchemeHttps))
-                return path;
-            if (_http.BaseAddress == null) return path;
-            return new Uri(_http.BaseAddress, path.TrimStart('~').TrimStart('/')).ToString();
         }
     }
 }

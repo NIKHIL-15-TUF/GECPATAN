@@ -1,4 +1,4 @@
-﻿@model GECPatan.Admin.Models.ViewModels.TenderCategoryVM
+@model GECPatan.Admin.Models.ViewModels.TenderCategoryVM
 @{
     bool isEdit = Model.Id > 0;
     ViewData["Title"] = isEdit ? "Edit Category" : "Add Tender Category";
@@ -12,7 +12,7 @@
                     <i class="fas fa-folder-open mr-2"></i>@ViewData["Title"]
                 </h3>
             </div>
-            <form asp-action="@action" method="post">
+            <form asp-action="@action" method="post" enctype="multipart/form-data">
                 @if (isEdit)
                 {
                     <input asp-for="Id" type="hidden" />
@@ -32,6 +32,25 @@
                         <label asp-for="DisplayOrder" class="font-weight-bold"></label>
                         <input asp-for="DisplayOrder" class="form-control"
                                type="number" min="0" />
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">Title Image <small class="text-muted font-weight-normal">(background of the page heading on the website)</small></label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingTitleImagePath))
+                        {
+                            <div class="mb-2">
+                                <img src="@Model.ExistingTitleImagePath" class="img-thumbnail"
+                                     style="max-height:100px;" alt="Current title image" />
+                                <small class="text-muted d-block">Current image</small>
+                            </div>
+                        }
+                        <div class="custom-file">
+                            <input type="file" class="custom-file-input" name="TitleImage" accept="image/*"
+                                   onchange="this.nextElementSibling.textContent=this.files[0]?.name||'Choose image...'" />
+                            <label class="custom-file-label">
+                                @(string.IsNullOrEmpty(Model.ExistingTitleImagePath) ? "Choose image..." : "Replace image...")
+                            </label>
+                        </div>
+                        @Html.ValidationMessage("TitleImage", new { @class = "text-danger small" })
                     </div>
                     <div class="form-group">
                         <div class="custom-control custom-switch">

@@ -87,7 +87,7 @@ namespace GECPatan.Admin.Controllers
         // ── CREATE POST ───────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AchievementCreateVM model, IFormFile? Image)
+        public async Task<IActionResult> Create(AchievementCreateVM model, IFormFile? Image, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Add Achievement";
 
@@ -114,6 +114,19 @@ namespace GECPatan.Admin.Controllers
                 savedImagePath = uploadResult.RelativePath;
             }
 
+            string? savedTitleImagePath = null;
+            if (TitleImage != null && TitleImage.Length > 0)
+            {
+                var titleResult = await _fileStorage.SaveAsync(TitleImage, UploadFolder, FileCategory.Image);
+                if (!titleResult.Success)
+                {
+                    CleanupOrphanFile(savedImagePath);
+                    ModelState.AddModelError(nameof(TitleImage), titleResult.ErrorMessage!);
+                    return View(await BuildCreateVM(model));
+                }
+                savedTitleImagePath = titleResult.RelativePath;
+            }
+
             try
             {
                 var ach = new Achievement
@@ -128,7 +141,8 @@ namespace GECPatan.Admin.Controllers
                     DeptName = model.DeptName,
                     CommitteeId = model.CommitteeId,
                     IsVisible = model.IsVisible,
-                    ImagePath = savedImagePath
+                    ImagePath = savedImagePath,
+                    TitleImagePath = savedTitleImagePath
                 };
 
                 _context.Achievements.Add(ach);
@@ -142,6 +156,7 @@ namespace GECPatan.Admin.Controllers
             {
                 _logger.LogError(ex, "Database error while creating achievement '{Title}'", model.Title);
                 CleanupOrphanFile(savedImagePath);
+                CleanupOrphanFile(savedTitleImagePath);
                 ModelState.AddModelError(string.Empty, "Could not save the achievement due to a database error. Please try again.");
                 return View(await BuildCreateVM(model));
             }
@@ -149,6 +164,7 @@ namespace GECPatan.Admin.Controllers
             {
                 _logger.LogError(ex, "Unexpected error while creating achievement '{Title}'", model.Title);
                 CleanupOrphanFile(savedImagePath);
+                CleanupOrphanFile(savedTitleImagePath);
                 ModelState.AddModelError(string.Empty, "An unexpected error occurred while creating the achievement. Please try again.");
                 return View(await BuildCreateVM(model));
             }
@@ -181,7 +197,8 @@ namespace GECPatan.Admin.Controllers
                 DeptName = a.DeptName,
                 CommitteeId = a.CommitteeId,
                 IsVisible = a.IsVisible,
-                ExistingImagePath = a.ImagePath
+                ExistingImagePath = a.ImagePath,
+                ExistingTitleImagePath = a.TitleImagePath
             };
 
             return View(await BuildEditVM(vm));
@@ -190,7 +207,7 @@ namespace GECPatan.Admin.Controllers
         // ── EDIT POST ─────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, AchievementEditVM model, IFormFile? Image)
+        public async Task<IActionResult> Edit(int id, AchievementEditVM model, IFormFile? Image, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Edit Achievement";
 
@@ -225,6 +242,23 @@ namespace GECPatan.Admin.Controllers
                 a.ImagePath = uploadResult.RelativePath;
             }
 
+            string? newlySavedTitleImage = null;
+            string? oldTitleImageToRemove = null;
+
+            if (TitleImage != null && TitleImage.Length > 0)
+            {
+                var titleResult = await _fileStorage.SaveAsync(TitleImage, UploadFolder, FileCategory.Image);
+                if (!titleResult.Success)
+                {
+                    CleanupOrphanFile(newlySavedImage);
+                    ModelState.AddModelError(nameof(TitleImage), titleResult.ErrorMessage!);
+                    return View(await BuildEditVM(model));
+                }
+                newlySavedTitleImage = titleResult.RelativePath;
+                oldTitleImageToRemove = a.TitleImagePath;
+                a.TitleImagePath = titleResult.RelativePath;
+            }
+
             a.Title = model.Title;
             a.Description = model.Description;
             a.Date = model.Date;
@@ -244,6 +278,7 @@ namespace GECPatan.Admin.Controllers
             {
                 _logger.LogError(ex, "Database error while editing achievement {Id}", id);
                 CleanupOrphanFile(newlySavedImage);
+                CleanupOrphanFile(newlySavedTitleImage);
                 ModelState.AddModelError(string.Empty, "Could not save the achievement due to a database error. Please try again.");
                 return View(await BuildEditVM(model));
             }
@@ -251,6 +286,7 @@ namespace GECPatan.Admin.Controllers
             {
                 _logger.LogError(ex, "Unexpected error while editing achievement {Id}", id);
                 CleanupOrphanFile(newlySavedImage);
+                CleanupOrphanFile(newlySavedTitleImage);
                 ModelState.AddModelError(string.Empty, "An unexpected error occurred while saving the achievement. Please try again.");
                 return View(await BuildEditVM(model));
             }
@@ -259,6 +295,7 @@ namespace GECPatan.Admin.Controllers
             // persisted, so a failed save never leaves the achievement with
             // no image at all.
             TryDeleteFile(oldImageToRemove, "replaced achievement image");
+            TryDeleteFile(oldTitleImageToRemove, "replaced achievement title image");
 
             _logger.LogInformation("Achievement {Id} '{Title}' edited by {User}", a.Id, a.Title, User.Identity?.Name);
             TempData["Success"] = "Achievement updated.";

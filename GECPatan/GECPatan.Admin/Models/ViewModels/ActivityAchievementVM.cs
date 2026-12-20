@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
 namespace GECPatan.Admin.Models.ViewModels
@@ -111,6 +111,7 @@ namespace GECPatan.Admin.Models.ViewModels
 
         public bool IsVisible { get; set; } = true;
         public string? ExistingImagePath { get; set; }
+        public string? ExistingTitleImagePath { get; set; }
 
         public List<SelectListItem> Departments { get; set; } = new();
         public List<SelectListItem> Committees { get; set; } = new();

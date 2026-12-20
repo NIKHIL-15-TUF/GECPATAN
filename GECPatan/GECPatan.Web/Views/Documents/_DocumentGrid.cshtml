@@ -2,15 +2,7 @@
 @{
     var collection = Model.Category!;
 
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || path.StartsWith("https://") || path.StartsWith("//"))
-            return path;
-        return string.IsNullOrEmpty(Model.ApiBaseUrl)
-            ? Url.Content("~/" + path.TrimStart('~', '/'))
-            : Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string GetFileType(string? path)
     {

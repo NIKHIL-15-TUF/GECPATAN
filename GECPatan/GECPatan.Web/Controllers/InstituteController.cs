@@ -1,4 +1,4 @@
-﻿using GECPatan.Web.Models;
+using GECPatan.Web.Models;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,7 +30,7 @@ namespace GECPatan.Web.Controllers
             var vm = new NewsLetterViewModel
             {
                 ApiBaseUrl = _configuration["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty,
-                Letters = letters.OrderBy(l => l.DisplayOrder).ToList()
+                Letters = letters.OrderBy(l => l.DisplayOrder).ToList(),
             };
 
             return View(vm);

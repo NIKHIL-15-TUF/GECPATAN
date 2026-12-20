@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Models.Dtos;
 
 namespace GECPatan.Web.Models
@@ -66,7 +67,7 @@ namespace GECPatan.Web.Models
 
     public class DynamicSectionFileViewModel
     {
-        public string Url { get; set; } = string.Empty;   // resolved against Api:BaseUrl
+        public string Url { get; set; } = string.Empty;   // resolved by IUploadUrlResolver (Admin host for /uploads)
         public string Title { get; set; } = string.Empty;
         public bool IsPdf { get; set; }
         public bool IsImage { get; set; }
@@ -76,10 +77,10 @@ namespace GECPatan.Web.Models
     public static class DynamicSectionMapper
     {
         // Maps API DTOs to view models: drops untitled sections, sorts by DisplayOrder,
-        // resolves every file path against the API host (uploads are served by
-        // GECPatan.Api, not this Web app), and builds unique tab ids.
+        // resolves every file path through IUploadUrlResolver (uploads are served by
+        // GECPatan.Admin, not this Web app), and builds unique tab ids.
         public static List<DynamicSectionViewModel> ToViewModels(
-            IEnumerable<DynamicSectionDTO>? sections, string? apiBaseUrl)
+            IEnumerable<DynamicSectionDTO>? sections, IUploadUrlResolver uploads)
         {
             var result = new List<DynamicSectionViewModel>();
             if (sections is null)
@@ -95,10 +96,10 @@ namespace GECPatan.Web.Models
                 var files = (s.Files ?? new())
                     .Where(f => !string.IsNullOrWhiteSpace(f.FilePath))
                     .OrderBy(f => f.DisplayOrder)
-                    .Select(f => MapFile(f, apiBaseUrl))
+                    .Select(f => MapFile(f, uploads))
                     .ToList();
 
-                var fileUrl = ResolveUrl(s.FilePath, apiBaseUrl);
+                var fileUrl = uploads.ResolveOrNull(s.FilePath);
 
                 var externalUrl = SafeExternalUrl(s.ExternalUrl);
 
@@ -132,14 +133,14 @@ namespace GECPatan.Web.Models
             return result;
         }
 
-        private static DynamicSectionFileViewModel MapFile(DynamicSectionFileDTO f, string? apiBaseUrl)
+        private static DynamicSectionFileViewModel MapFile(DynamicSectionFileDTO f, IUploadUrlResolver uploads)
         {
             var type = (f.FileType ?? string.Empty).Trim().ToUpperInvariant();
             var pdf = IsPdf(type, f.FilePath);
             var image = type == "IMAGE" || (!pdf && IsImagePath(f.FilePath));
             return new DynamicSectionFileViewModel
             {
-                Url = ResolveUrl(f.FilePath, apiBaseUrl) ?? string.Empty,
+                Url = uploads.Resolve(f.FilePath),
                 Title = string.IsNullOrWhiteSpace(f.Title)
                     ? System.IO.Path.GetFileName(f.FilePath ?? string.Empty)
                     : f.Title!,
@@ -161,25 +162,6 @@ namespace GECPatan.Web.Models
             var p = (path ?? string.Empty).ToLowerInvariant();
             return p.EndsWith(".jpg") || p.EndsWith(".jpeg") || p.EndsWith(".png")
                 || p.EndsWith(".gif") || p.EndsWith(".webp");
-        }
-
-        // Same rules the views used to apply inline as ResolveApiFileUrl().
-        public static string? ResolveUrl(string? path, string? apiBaseUrl)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                return null;
-            }
-            if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-                path.StartsWith("//"))
-            {
-                return path;
-            }
-            var trimmed = path.TrimStart('~', '/');
-            return string.IsNullOrEmpty(apiBaseUrl)
-                ? "/" + trimmed
-                : apiBaseUrl.TrimEnd('/') + "/" + trimmed;
         }
 
         // Only http(s) or site-relative links; blocks javascript: / data: URLs coming from the CMS.

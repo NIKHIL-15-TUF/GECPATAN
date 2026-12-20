@@ -1,4 +1,4 @@
-﻿using GECPatan.Web.Models;
+using GECPatan.Web.Models;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -44,6 +44,7 @@ namespace GECPatan.Web.Controllers
             var vm = new SimpleDocumentListViewModel
             {
                 PageTitle = "Memorandum of Understanding (MoU)",
+                TitleImagePath = data.Where(x => !string.IsNullOrWhiteSpace(x.TitleImagePath)).OrderByDescending(x => x.Id).Select(x => x.TitleImagePath).FirstOrDefault(),
                 SubLabelHeader = "Month/Year",
                 Rows = data.OrderBy(d => d.DisplayOrder)
                     .Select(d => new SimpleDocumentRow { Title = d.Title, SubLabel = d.MonthYear ?? "", FilePath = d.FilePath })

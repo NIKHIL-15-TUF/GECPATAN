@@ -1,4 +1,4 @@
-﻿namespace GECPatan.Web.Models.Dtos
+namespace GECPatan.Web.Models.Dtos
 {
     // Generic wrapper matching ApiResponse<T>.Ok(...) / .Fail(...) from the API project.
     // If your actual ApiResponse<T> uses different property names/casing, update here.
@@ -155,6 +155,7 @@
     }
     public class AchievementDTO
     {
+        public string? TitleImagePath { get; set; }
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }

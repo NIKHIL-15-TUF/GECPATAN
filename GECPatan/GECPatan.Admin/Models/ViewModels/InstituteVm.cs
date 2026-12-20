@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
 namespace GECPatan.Admin.Models.ViewModels
@@ -31,6 +31,7 @@ namespace GECPatan.Admin.Models.ViewModels
 
         public int DisplayOrder { get; set; } = 0;
         public bool IsVisible { get; set; } = true;
+        public string? ExistingTitleImagePath { get; set; }
 
         public List<TenderDocumentVM> Documents { get; set; } = new();
     }
@@ -77,6 +78,7 @@ namespace GECPatan.Admin.Models.ViewModels
         public bool IsVisible { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
         public string? ExistingFilePath { get; set; }
+        public string? ExistingTitleImagePath { get; set; }
     }
 
     // ── ABOUT US ──────────────────────────────────────────
@@ -88,4 +90,4 @@ namespace GECPatan.Admin.Models.ViewModels
         [Display(Name = "History / About Text")]
         public string HistoryText { get; set; } = string.Empty;
     }
-}   
+}

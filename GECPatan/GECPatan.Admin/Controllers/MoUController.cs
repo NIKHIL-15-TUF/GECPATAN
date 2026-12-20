@@ -43,7 +43,7 @@ namespace GECPatan.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(MoUDocumentVM model, IFormFile? MoUFile)
+        public async Task<IActionResult> Create(MoUDocumentVM model, IFormFile? MoUFile, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Add MoU";
             if (!ModelState.IsValid) return View(model);
@@ -61,13 +61,27 @@ namespace GECPatan.Admin.Controllers
                 filePath = uploadResult.RelativePath;
             }
 
+            string? titleImagePath = null;
+            if (TitleImage != null && TitleImage.Length > 0)
+            {
+                var titleResult = await _fileStorage.SaveAsync(TitleImage, MoUFolder, FileCategory.Image);
+                if (!titleResult.Success)
+                {
+                    _fileStorage.Delete(filePath);
+                    ModelState.AddModelError(nameof(TitleImage), titleResult.ErrorMessage!);
+                    return View(model);
+                }
+                titleImagePath = titleResult.RelativePath;
+            }
+
             var mou = new MoUDocument
             {
                 Title = model.Title,
                 MonthYear = model.MonthYear,
                 IsVisible = model.IsVisible,
                 DisplayOrder = model.DisplayOrder,
-                FilePath = filePath
+                FilePath = filePath,
+                TitleImagePath = titleImagePath
             };
 
             try
@@ -83,6 +97,7 @@ namespace GECPatan.Admin.Controllers
             catch (DbUpdateException ex)
             {
                 _fileStorage.Delete(filePath);
+                _fileStorage.Delete(titleImagePath);
                 _logger.LogError(ex, "Database error creating MoU '{Title}'", model.Title);
                 ModelState.AddModelError(string.Empty, "Unable to save the MoU. Please try again.");
                 return View(model);
@@ -90,6 +105,7 @@ namespace GECPatan.Admin.Controllers
             catch (Exception ex)
             {
                 _fileStorage.Delete(filePath);
+                _fileStorage.Delete(titleImagePath);
                 _logger.LogError(ex, "Unexpected error creating MoU '{Title}'", model.Title);
                 ModelState.AddModelError(string.Empty, "An unexpected error occurred. Please try again.");
                 return View(model);
@@ -108,13 +124,14 @@ namespace GECPatan.Admin.Controllers
                 MonthYear = m.MonthYear,
                 IsVisible = m.IsVisible,
                 DisplayOrder = m.DisplayOrder,
-                ExistingFilePath = m.FilePath
+                ExistingFilePath = m.FilePath,
+                ExistingTitleImagePath = m.TitleImagePath
             });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, MoUDocumentVM model, IFormFile? MoUFile)
+        public async Task<IActionResult> Edit(int id, MoUDocumentVM model, IFormFile? MoUFile, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Edit MoU";
             if (!ModelState.IsValid) return View(model);
@@ -135,7 +152,22 @@ namespace GECPatan.Admin.Controllers
                 newFilePath = uploadResult.RelativePath;
             }
 
+            bool replacingTitleImage = TitleImage != null && TitleImage.Length > 0;
+            string? newTitleImagePath = null;
+            if (replacingTitleImage)
+            {
+                var titleResult = await _fileStorage.SaveAsync(TitleImage!, MoUFolder, FileCategory.Image);
+                if (!titleResult.Success)
+                {
+                    if (replacingFile) _fileStorage.Delete(newFilePath);
+                    ModelState.AddModelError(nameof(TitleImage), titleResult.ErrorMessage!);
+                    return View(model);
+                }
+                newTitleImagePath = titleResult.RelativePath;
+            }
+
             string? previousFilePath = m.FilePath;
+            string? previousTitleImagePath = m.TitleImagePath;
 
             m.Title = model.Title;
             m.MonthYear = model.MonthYear;
@@ -144,6 +176,8 @@ namespace GECPatan.Admin.Controllers
 
             if (replacingFile)
                 m.FilePath = newFilePath;
+            if (replacingTitleImage)
+                m.TitleImagePath = newTitleImagePath;
 
             try
             {
@@ -152,6 +186,8 @@ namespace GECPatan.Admin.Controllers
                 // Old file removed only after the new state is safely persisted.
                 if (replacingFile)
                     _fileStorage.Delete(previousFilePath);
+                if (replacingTitleImage)
+                    _fileStorage.Delete(previousTitleImagePath);
 
                 _logger.LogInformation("MoU document {MoUId} '{Title}' updated", m.Id, m.Title);
 
@@ -162,6 +198,8 @@ namespace GECPatan.Admin.Controllers
             {
                 if (replacingFile)
                     _fileStorage.Delete(newFilePath);
+                if (replacingTitleImage)
+                    _fileStorage.Delete(newTitleImagePath);
 
                 _logger.LogError(ex, "Database error updating MoU {MoUId}", id);
                 ModelState.AddModelError(string.Empty, "Unable to save the MoU. Please try again.");
@@ -171,6 +209,8 @@ namespace GECPatan.Admin.Controllers
             {
                 if (replacingFile)
                     _fileStorage.Delete(newFilePath);
+                if (replacingTitleImage)
+                    _fileStorage.Delete(newTitleImagePath);
 
                 _logger.LogError(ex, "Unexpected error updating MoU {MoUId}", id);
                 ModelState.AddModelError(string.Empty, "An unexpected error occurred. Please try again.");

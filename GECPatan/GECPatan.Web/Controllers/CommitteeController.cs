@@ -1,4 +1,5 @@
 ﻿using GECPatan.Web.Models;
+using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,11 +9,13 @@ namespace GECPatan.Web.Controllers
     {
         private readonly ICommitteeApiService _api;
         private readonly IConfiguration _configuration;
+        private readonly IUploadUrlResolver _uploads;
 
-        public CommitteeController(ICommitteeApiService api, IConfiguration configuration)
+        public CommitteeController(ICommitteeApiService api, IConfiguration configuration, IUploadUrlResolver uploads)
         {
             _api = api;
             _configuration = configuration;
+            _uploads = uploads;
         }
 
         // GET /Committee/7
@@ -66,7 +69,7 @@ namespace GECPatan.Web.Controllers
                 Members = committee.Members,
                 AdditionalMemberGroups = committee.AdditionalMemberGroups,
                 Activities = activities,
-                DynamicSections = DynamicSectionMapper.ToViewModels(committee.DynamicSections, apiBaseUrl)
+                DynamicSections = DynamicSectionMapper.ToViewModels(committee.DynamicSections, _uploads)
             };
 
             return View(vm);

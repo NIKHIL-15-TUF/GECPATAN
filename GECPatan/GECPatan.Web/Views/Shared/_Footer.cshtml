@@ -1,18 +1,8 @@
 @model GECPatan.Web.Models.FooterViewModel
 @{
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-            return path;
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl)) return path;
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 <div class="clearfix"></div>
-
 
 <footer class="footer2">
     <div class="full-container">
@@ -91,7 +81,6 @@
             </ul>
         </div><!-- end address -->
 
-
         <div class="one_fourth last animate fadeInUp" data-anim-type="fadeInUp" data-anim-delay="500">
             @{
                 var mapSrc = string.IsNullOrWhiteSpace(Model.MapEmbedUrl)
@@ -100,7 +89,6 @@
             }
             <iframe class="google-map" style="width:100%; height:250px;" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="@mapSrc" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div><!-- end address -->
-
 
     </div><!-- end footer -->
 
@@ -142,6 +130,5 @@
 
         </div>
     </div><!-- end copyright info -->
-
 
 </footer>

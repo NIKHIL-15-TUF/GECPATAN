@@ -1,15 +1,6 @@
 @model GECPatan.Web.Models.HeaderViewModel
 @{
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-            return path;
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl)) return path;
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 <div class="top_nav">
     <div class="full-container">

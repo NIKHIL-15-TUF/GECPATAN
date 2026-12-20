@@ -1,4 +1,4 @@
-﻿namespace GECPatan.Web.Models.Dtos
+namespace GECPatan.Web.Models.Dtos
 {
     // Mirrors GECPatan.Api.DTOs.NewsLetterDTO (GET /api/news/letters).
     public class NewsLetterDTO
