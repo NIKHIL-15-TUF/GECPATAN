@@ -4,21 +4,7 @@
     var collection = Model.Category!;
     ViewBag.Title = collection.Title;
 
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-        {
-            return path;
-        }
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl))
-        {
-            return Url.Content("~/" + path.TrimStart('~', '/'));
-        }
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string titleBgStyle = "";
     if (!string.IsNullOrEmpty(collection.TitleImagePath))
@@ -62,4 +48,3 @@
         }
     </div>
 </div>
-

@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Models;
 using GECPatan.Web.Models.Dtos;
 using GECPatan.Web.Models.ViewModels;
@@ -13,13 +14,15 @@ namespace GECPatan.Web.Services
     public class ContentPageApiService : IContentPageApiService
     {
         private readonly HttpClient _http;
+        private readonly IUploadUrlResolver _uploads;
         private static readonly JsonSerializerOptions JsonOpts = new()
         {
             PropertyNameCaseInsensitive = true
         };
 
-        public ContentPageApiService(HttpClient http)
+        public ContentPageApiService(HttpClient http, IUploadUrlResolver uploads)
         {
+            _uploads = uploads;
             _http = http; // BaseAddress set via AddHttpClient<> in Program.cs (Api:BaseUrl)
         }
 
@@ -43,7 +46,7 @@ namespace GECPatan.Web.Services
                 TitleImageUrl = string.IsNullOrEmpty(dto.TitleImageUrl)
                     ? null
                     : ResolveApiFileUrl(dto.TitleImageUrl),
-                HtmlContent = dto.HtmlContent,
+                HtmlContent = _uploads.ResolveHtml(dto.HtmlContent),
                 Images = dto.Images
                     .OrderBy(i => i.DisplayOrder)
                     .Select(i => new ContentPageImageVM
@@ -58,7 +61,7 @@ namespace GECPatan.Web.Services
                         Id = s.Id,
                         Title = s.Title,
                         SectionType = s.SectionType,
-                        HtmlContent = s.HtmlContent,
+                        HtmlContent = _uploads.ResolveHtml(s.HtmlContent),
                         FilePath = s.FilePath,
                         FileName = s.FileName,
                         ExternalUrl = s.ExternalUrl,
@@ -71,19 +74,11 @@ namespace GECPatan.Web.Services
                             DisplayOrder = f.DisplayOrder
                         }).ToList()
                     }),
-                    _http.BaseAddress?.ToString().TrimEnd('/'))
+                    _uploads)
             };
         }
 
-        // ASSUMPTION: placeholder — replace with your real ResolveApiFileUrl()
-        // helper if one already exists elsewhere in GECPatan.Web.
-        private string ResolveApiFileUrl(string path)
-        {
-            if (string.IsNullOrEmpty(path)) return path;
-            if (path.StartsWith("http://") || path.StartsWith("https://")) return path;
-            var baseUrl = _http.BaseAddress?.ToString().TrimEnd('/') ?? string.Empty;
-            return $"{baseUrl}/{path.TrimStart('/')}";
-        }
+        private string ResolveApiFileUrl(string path) => _uploads.Resolve(path);
     }
 
     // ASSUMPTION: if you already have a shared ApiResponse<T> / DTO set,

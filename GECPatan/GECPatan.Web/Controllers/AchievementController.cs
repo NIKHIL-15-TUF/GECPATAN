@@ -1,4 +1,4 @@
-﻿using GECPatan.Web.Models;
+using GECPatan.Web.Models;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,6 +25,8 @@ namespace GECPatan.Web.Controllers
 
             var vm = new AchievementsViewModel
             {
+                ApiBaseUrl = _configuration["Api:BaseUrl"]?.TrimEnd('/') ?? string.Empty,
+                TitleImagePath = all.Where(x => !string.IsNullOrWhiteSpace(x.TitleImagePath)).OrderByDescending(x => x.Id).Select(x => x.TitleImagePath).FirstOrDefault(),
                 Years = all
                     .Where(a => a.Year.HasValue)
                     .Select(a => a.Year!.Value)

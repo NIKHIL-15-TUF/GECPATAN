@@ -1,4 +1,4 @@
-﻿using GECPatan.Api.Common;
+using GECPatan.Api.Common;
 using GECPatan.Api.DTOs;
 using GECPatan.Core.Data;
 using Microsoft.AspNetCore.Mvc;
@@ -43,6 +43,7 @@ namespace GECPatan.Api.Controllers
                 .ThenByDescending(a => a.Date)
                 .Select(a => new AchievementDTO
                 {
+                    TitleImagePath = a.TitleImagePath,
                     Id = a.Id,
                     Title = a.Title,
                     Description = a.Description,

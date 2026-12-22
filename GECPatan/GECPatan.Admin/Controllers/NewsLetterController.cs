@@ -43,7 +43,7 @@ namespace GECPatan.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(NewsLetterVM model, IFormFile? PDF, IFormFile? Thumbnail)
+        public async Task<IActionResult> Create(NewsLetterVM model, IFormFile? PDF, IFormFile? Thumbnail, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Add News Letter";
             if (!ModelState.IsValid) return View(model);
@@ -75,6 +75,20 @@ namespace GECPatan.Admin.Controllers
                 }
                 thumbnailPath = result.RelativePath;
                 savedPaths.Add(thumbnailPath!);
+            }
+
+            string? titleImagePath = null;
+            if (TitleImage != null && TitleImage.Length > 0)
+            {
+                var result = await _fileStorage.SaveAsync(TitleImage, NewslettersFolder, FileCategory.Image);
+                if (!result.Success)
+                {
+                    foreach (var path in savedPaths) _fileStorage.Delete(path);
+                    ModelState.AddModelError(nameof(TitleImage), result.ErrorMessage!);
+                    return View(model);
+                }
+                titleImagePath = result.RelativePath;
+                savedPaths.Add(titleImagePath!);
             }
 
             var newsLetter = new NewsLetter
@@ -126,13 +140,13 @@ namespace GECPatan.Admin.Controllers
                 DownloadName = n.DownloadName,
                 IsVisible = n.IsVisible,
                 ExistingFilePath = n.FilePath,
-                ExistingThumbnailPath = n.ThumbnailPath
+                ExistingThumbnailPath = n.ThumbnailPath,
             });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, NewsLetterVM model, IFormFile? PDF, IFormFile? Thumbnail)
+        public async Task<IActionResult> Edit(int id, NewsLetterVM model, IFormFile? PDF, IFormFile? Thumbnail, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Edit News Letter";
             if (!ModelState.IsValid) return View(model);
@@ -169,6 +183,21 @@ namespace GECPatan.Admin.Controllers
                 }
                 newThumbnailPath = result.RelativePath;
                 savedPaths.Add(newThumbnailPath!);
+            }
+
+            bool replacingTitleImage = TitleImage != null && TitleImage.Length > 0;
+            string? newTitleImagePath = null;
+            if (replacingTitleImage)
+            {
+                var result = await _fileStorage.SaveAsync(TitleImage!, NewslettersFolder, FileCategory.Image);
+                if (!result.Success)
+                {
+                    foreach (var path in savedPaths) _fileStorage.Delete(path);
+                    ModelState.AddModelError(nameof(TitleImage), result.ErrorMessage!);
+                    return View(model);
+                }
+                newTitleImagePath = result.RelativePath;
+                savedPaths.Add(newTitleImagePath!);
             }
 
             string? previousFilePath = n.FilePath;

@@ -1,4 +1,4 @@
-﻿namespace GECPatan.Api.DTOs
+namespace GECPatan.Api.DTOs
 {
     // ── LIST (for /api/news, paged) ────────────────────────
     public class NewsListDTO
@@ -55,6 +55,7 @@
     // ── ACHIEVEMENTS (for /api/achievements) ───────────────
     public class AchievementDTO
     {
+        public string? TitleImagePath { get; set; }
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }

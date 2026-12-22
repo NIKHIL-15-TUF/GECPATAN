@@ -1,4 +1,4 @@
-﻿namespace GECPatan.Api.DTOs
+namespace GECPatan.Api.DTOs
 {
     // ── DOCUMENT CATEGORIES (for /api/documents/categories) ─
     public class DocumentCategoryListDTO
@@ -57,6 +57,7 @@
     // ── TENDERS (for /api/documents/tenders) ───────────────
     public class TenderCategoryDTO
     {
+        public string? TitleImagePath { get; set; }
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public int DisplayOrder { get; set; }
@@ -78,6 +79,7 @@
     // ── MOU DOCUMENTS (for /api/documents/mou) ─────────────
     public class MoUDocumentDTO
     {
+        public string? TitleImagePath { get; set; }
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? MonthYear { get; set; }

@@ -1,4 +1,4 @@
-﻿using GECPatan.Api.Common;
+using GECPatan.Api.Common;
 using GECPatan.Api.DTOs;
 using GECPatan.Core.Data;
 using GECPatan.Core.Models.Domain;

@@ -10,18 +10,7 @@
     // ── Helpers ────────────────────────────────────────────────────────────
     // Uploaded files/images live on GECPatan.Api's static file host, so every
     // relative path must be resolved against Api:BaseUrl.
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path)) return string.Empty;
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-        {
-            return path;
-        }
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl)) return path;
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     // Shared by Marquee and Updates (same LinkType/Link/FilePath shapeAc
     // string ResolveItemHref(string linkType, string? link, string? filePath)
@@ -102,7 +91,7 @@
         .Replace("</ul>", "")
         .Replace("<li>", "<li style=\"list-style: none; display: grid; grid-template-columns: 20px 1fr; column-gap: 8px; align-items: start; margin-bottom: 12px;\"><i class=\"fa fa-toggle-on\" style=\"color: #4f75ba; margin-top: 5px;\" aria-hidden=\"true\"></i><span>")
         .Replace("</li>", "</span></li>");
-    
+
     var principalName = Model.Principal?.Name ?? Model.Settings?.PrincipalName;
     var principalDesignation = Model.Principal?.Designation ?? Model.Settings?.PrincipalDesignation;
     var principalMessage = (Model.Principal?.Message ?? Model.Settings?.PrincipalMessage ?? string.Empty)

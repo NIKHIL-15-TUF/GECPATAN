@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -101,6 +101,9 @@ namespace GECPatan.Core.Models.Domain
 
         [Required, MaxLength(300)]
         public string Title { get; set; } = string.Empty;
+
+        /// <summary>Optional page-header background image (web-relative path).</summary>
+        public string? TitleImagePath { get; set; }
         public int DisplayOrder { get; set; } = 0;
         public bool IsVisible { get; set; } = true;
 
@@ -141,6 +144,9 @@ namespace GECPatan.Core.Models.Domain
         public string? MonthYear { get; set; }
 
         public string? FilePath { get; set; }
+
+        /// <summary>Optional page-header background image (web-relative path).</summary>
+        public string? TitleImagePath { get; set; }
         public bool IsVisible { get; set; } = true;
         public int DisplayOrder { get; set; } = 0;
     }

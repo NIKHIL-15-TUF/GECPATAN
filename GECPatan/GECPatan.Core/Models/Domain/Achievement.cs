@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace GECPatan.Core.Models.Domain
 {
@@ -11,6 +11,9 @@ namespace GECPatan.Core.Models.Domain
 
         public string? Description { get; set; }
         public string? ImagePath { get; set; }
+
+        /// <summary>Optional page-header background image (web-relative path).</summary>
+        public string? TitleImagePath { get; set; }
 
         // Was: string? Date (matched old "2025/12/13" text format).
         // Now a real date column so it sorts/filters/parses correctly.

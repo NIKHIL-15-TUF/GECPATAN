@@ -4,24 +4,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = Model.Title;
 
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return string.Empty;
-        }
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-        {
-            return path;
-        }
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl))
-        {
-            return Url.Content("~/" + path.TrimStart('~', '/'));
-        }
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 
 <div class="clearfix"></div>
@@ -209,4 +192,3 @@
         </div>
     </div>
 }
-

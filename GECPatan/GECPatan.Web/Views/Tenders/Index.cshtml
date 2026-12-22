@@ -1,31 +1,19 @@
-﻿@model GECPatan.Web.Models.TenderViewModel
+@model GECPatan.Web.Models.TenderViewModel
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Tenders";
 
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return string.Empty;
-        }
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-        {
-            return path;
-        }
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl))
-        {
-            return Url.Content("~/" + path.TrimStart('~', '/'));
-        }
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
+    // Page-heading background from the admin "Title Image" (falls back to the CSS class background)
+    string TitleBgStyle()
+        => string.IsNullOrWhiteSpace(Model.TitleImagePath)
+            ? string.Empty
+            : $"background: #999 url('{ResolveApiFileUrl(Model.TitleImagePath)}') no-repeat center top; background-size: cover;";
 }
 
 <div class="clearfix"></div>
 
-<div class="page_title3 general_title">
+<div class="page_title3 general_title" style="@TitleBgStyle()">
     <div class="container">
         <h1>
             Tenders
@@ -81,4 +69,3 @@
     </div>
 </div>
 <div class="clearfix margin_bottom6"></div>
-

@@ -1,4 +1,4 @@
-﻿using GECPatan.Web.Models.Dtos;
+using GECPatan.Web.Models.Dtos;
 
 namespace GECPatan.Web.Models
 {
@@ -6,5 +6,6 @@ namespace GECPatan.Web.Models
     {
         public List<TenderGroupDTO> Groups { get; set; } = new();
         public string? ApiBaseUrl { get; set; }
+        public string? TitleImagePath { get; set; }
     }
 }

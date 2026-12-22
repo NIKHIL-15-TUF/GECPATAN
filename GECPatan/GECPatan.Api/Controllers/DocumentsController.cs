@@ -1,4 +1,4 @@
-﻿using GECPatan.Api.Common;
+using GECPatan.Api.Common;
 using GECPatan.Api.DTOs;
 using GECPatan.Core.Data;
 using Microsoft.AspNetCore.Mvc;
@@ -125,6 +125,7 @@ namespace GECPatan.Api.Controllers
 
             var data = categories.Select(c => new TenderCategoryDTO
             {
+                    TitleImagePath = c.TitleImagePath,
                 Id = c.Id,
                 Title = c.Title,
                 DisplayOrder = c.DisplayOrder,
@@ -160,6 +161,7 @@ namespace GECPatan.Api.Controllers
                 .OrderBy(d => d.DisplayOrder)
                 .Select(d => new MoUDocumentDTO
                 {
+                    TitleImagePath = d.TitleImagePath,
                     Id = d.Id,
                     Title = d.Title,
                     MonthYear = d.MonthYear,

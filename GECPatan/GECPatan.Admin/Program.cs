@@ -144,7 +144,12 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/Error/{0}");
+// Branded error pages for the admin UI only. Uploaded files (/uploads/...) are
+// linked from the public site, so a missing file must return a plain 404
+// instead of rendering the admin portal's error page.
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase),
+    branch => branch.UseStatusCodePagesWithReExecute("/Error/{0}"));
 
 app.UseHttpsRedirection();
 app.UseMiddleware<SecurityEventMiddleware>();

@@ -7,24 +7,7 @@
     // for ApiBaseUrl elsewhere -- see Views/Home/Index.cshtml.
     var apiBaseUrl = ViewData["ApiBaseUrl"] as string ?? string.Empty;
 
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return string.Empty;
-        }
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-        {
-            return path;
-        }
-        if (string.IsNullOrEmpty(apiBaseUrl))
-        {
-            return path;
-        }
-        return apiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string ResolveSliderLink(string? link)
     {

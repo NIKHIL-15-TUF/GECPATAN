@@ -8,24 +8,7 @@
     // ImagePath comes back from the API as a relative path (e.g.
     // "/uploads/achievements/xxx.jpg") that needs to be resolved against the
     // API's own host, not this Web app's.
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return string.Empty;
-        }
-        if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-            path.StartsWith("//"))
-        {
-            return path;
-        }
-        if (string.IsNullOrEmpty(Model.ApiBaseUrl))
-        {
-            return path;
-        }
-        return Model.ApiBaseUrl + "/" + path.TrimStart('~', '/');
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 @if (Model.Achievements.Count() > 0)
 {

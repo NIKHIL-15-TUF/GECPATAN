@@ -71,10 +71,22 @@ namespace GECPatan.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(TenderCategoryVM model)
+        public async Task<IActionResult> Create(TenderCategoryVM model, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Add Tender Category";
             if (!ModelState.IsValid) return View(model);
+
+            string? titleImagePath = null;
+            if (TitleImage != null && TitleImage.Length > 0)
+            {
+                var titleResult = await _fileStorage.SaveAsync(TitleImage, TendersFolder, FileCategory.Image);
+                if (!titleResult.Success)
+                {
+                    ModelState.AddModelError(nameof(TitleImage), titleResult.ErrorMessage!);
+                    return View(model);
+                }
+                titleImagePath = titleResult.RelativePath;
+            }
 
             int maxOrder = await _context.TenderCategories
                 .Select(t => (int?)t.DisplayOrder).MaxAsync() ?? -1;
@@ -83,7 +95,8 @@ namespace GECPatan.Admin.Controllers
             {
                 Title = model.Title,
                 DisplayOrder = maxOrder + 1,
-                IsVisible = model.IsVisible
+                IsVisible = model.IsVisible,
+                TitleImagePath = titleImagePath
             };
 
             try
@@ -97,6 +110,7 @@ namespace GECPatan.Admin.Controllers
             }
             catch (DbUpdateException ex)
             {
+                _fileStorage.Delete(titleImagePath);
                 _logger.LogError(ex, "Database error creating tender category '{Title}'", model.Title);
                 ModelState.AddModelError(string.Empty, "Unable to save the category. Please try again.");
                 return View(model);
@@ -134,13 +148,14 @@ namespace GECPatan.Admin.Controllers
                 Id = c.Id,
                 Title = c.Title,
                 DisplayOrder = c.DisplayOrder,
-                IsVisible = c.IsVisible
+                IsVisible = c.IsVisible,
+                ExistingTitleImagePath = c.TitleImagePath
             });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, TenderCategoryVM model)
+        public async Task<IActionResult> Edit(int id, TenderCategoryVM model, IFormFile? TitleImage)
         {
             ViewData["Title"] = "Edit Tender Category";
             if (!ModelState.IsValid) return View(model);
@@ -148,13 +163,32 @@ namespace GECPatan.Admin.Controllers
             var c = await _context.TenderCategories.FindAsync(id);
             if (c == null) return NotFound();
 
+            string? newTitleImagePath = null;
+            if (TitleImage != null && TitleImage.Length > 0)
+            {
+                var titleResult = await _fileStorage.SaveAsync(TitleImage, TendersFolder, FileCategory.Image);
+                if (!titleResult.Success)
+                {
+                    ModelState.AddModelError(nameof(TitleImage), titleResult.ErrorMessage!);
+                    model.ExistingTitleImagePath = c.TitleImagePath;
+                    return View(model);
+                }
+                newTitleImagePath = titleResult.RelativePath;
+            }
+
+            string? previousTitleImagePath = c.TitleImagePath;
+
             c.Title = model.Title;
             c.DisplayOrder = model.DisplayOrder;
             c.IsVisible = model.IsVisible;
+            if (newTitleImagePath != null) c.TitleImagePath = newTitleImagePath;
 
             try
             {
                 await _context.SaveChangesAsync();
+
+                // Old image removed only after the new state is safely persisted.
+                if (newTitleImagePath != null) _fileStorage.Delete(previousTitleImagePath);
 
                 _logger.LogInformation("Tender category {CategoryId} updated", c.Id);
 
@@ -163,6 +197,7 @@ namespace GECPatan.Admin.Controllers
             }
             catch (DbUpdateException ex)
             {
+                _fileStorage.Delete(newTitleImagePath);
                 _logger.LogError(ex, "Database error updating tender category {CategoryId}", id);
                 ModelState.AddModelError(string.Empty, "Unable to save the category. Please try again.");
                 return View(model);

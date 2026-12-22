@@ -7,16 +7,7 @@
 
     ViewBag.Title = activity.Title;
 
-    string ResolveApiFileUrl(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-            return "";
-
-        if (Uri.TryCreate(path, UriKind.Absolute, out var absolute))
-            return absolute.ToString();
-
-        return $"{Model.ApiBaseUrl.TrimEnd('/')}/{path.TrimStart('/')}";
-    }
+    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 
 <div class="page_title3 engg_title">

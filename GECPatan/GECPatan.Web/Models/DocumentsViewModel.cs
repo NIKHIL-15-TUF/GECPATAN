@@ -1,4 +1,4 @@
-﻿using GECPatan.Web.Models.Dtos;
+using GECPatan.Web.Models.Dtos;
 
 namespace GECPatan.Web.Models
 {
@@ -31,6 +31,7 @@ namespace GECPatan.Web.Models
     {
         public string PageTitle { get; set; } = string.Empty;
         public string SubLabelHeader { get; set; } = "Date";
+        public string? TitleImagePath { get; set; }   // page-heading background (optional)
         public List<SimpleDocumentRow> Rows { get; set; } = new();
         public string? ApiBaseUrl { get; set; }
     }
