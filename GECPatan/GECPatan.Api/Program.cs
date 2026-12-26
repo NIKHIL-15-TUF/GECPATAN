@@ -8,6 +8,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using System.Threading.RateLimiting;
 using GECPatan.Core.Services.Audit;
+using GECPatan.Api.Uploads;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -89,7 +90,13 @@ builder.Services.AddRateLimiter(options =>
 });
 
 // ── CONTROLLERS ───────────────────────────────────────
-builder.Services.AddControllers()
+// Upload paths ("/uploads/...") are converted to absolute URLs in every API response
+// by UploadUrlResultFilter, so clients (GECPatan.Web) never have to build file URLs.
+builder.Services.Configure<UploadUrlOptions>(builder.Configuration.GetSection(UploadUrlOptions.SectionName));
+builder.Services.AddSingleton(sp =>
+    new UploadUrlRewriter(sp.GetRequiredService<IOptions<UploadUrlOptions>>().Value.PathPrefix));
+
+builder.Services.AddControllers(options => options.Filters.Add<UploadUrlResultFilter>())
     .AddJsonOptions(options =>
     {
         // Avoid circular reference issues with EF navigation props

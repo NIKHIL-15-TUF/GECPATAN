@@ -4,13 +4,12 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = Model.Title;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 
 <div class="clearfix"></div>
 
 <div class="page_title3 @Model.TitleImagePath"
-     style="background: #999 url(@ResolveApiFileUrl(Model.TitleImagePath)) no-repeat center top;background-size: cover;">
+     style="background: #999 url(@(Model.TitleImagePath ?? string.Empty)) no-repeat center top;background-size: cover;">
     <div class="full-container">
         <h1>
             @Model.Title
@@ -67,13 +66,13 @@
                     <div id="owl-demo2" class="owl-carousel">
                         @foreach (var img in bannerImages)
                         {
-                            <div><img src="@ResolveApiFileUrl(img)" alt="" class="rimg" onerror="this.parentElement.style.display='none'"></div>
+                            <div><img src="@(img ?? string.Empty)" alt="" class="rimg" onerror="this.parentElement.style.display='none'"></div>
                         }
                     </div>
                 }
                 else if (!string.IsNullOrWhiteSpace(Model.TitleImagePath))
                 {
-                    <img src="@ResolveApiFileUrl(Model.TitleImagePath)" alt="@Model.Title" class="rimg" onerror="this.style.display='none'" />
+                    <img src="@(Model.TitleImagePath ?? string.Empty)" alt="@Model.Title" class="rimg" onerror="this.style.display='none'" />
                 }
             </div>
             <!-- end section -->
@@ -137,7 +136,7 @@
                     <div class="faculties_img_div">
                         @if (!string.IsNullOrWhiteSpace(m.ImagePath))
                         {
-                            <img src="@ResolveApiFileUrl(m.ImagePath)" alt="@m.Name" onerror="this.style.display='none'" />
+                            <img src="@(m.ImagePath ?? string.Empty)" alt="@m.Name" onerror="this.style.display='none'" />
                         }
                     </div>
 

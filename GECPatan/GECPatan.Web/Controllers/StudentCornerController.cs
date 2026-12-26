@@ -1,5 +1,4 @@
 ﻿using GECPatan.Web.Models;
-using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Models.Dtos;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -23,13 +22,11 @@ namespace GECPatan.Web.Controllers
     {
         private readonly IStudentClubApiService _clubApi;
         private readonly IConfiguration _configuration;
-        private readonly IUploadUrlResolver _uploads;
 
-        public StudentCornerController(IStudentClubApiService clubApi, IConfiguration configuration, IUploadUrlResolver uploads)
+        public StudentCornerController(IStudentClubApiService clubApi, IConfiguration configuration)
         {
             _clubApi = clubApi;
             _configuration = configuration;
-            _uploads = uploads;
         }
 
         // GET /StudentCorner/StudentClubs
@@ -103,7 +100,7 @@ namespace GECPatan.Web.Controllers
                     .ToList(),
 
                 SubObjectives = club.Objectives,
-                DynamicSections = DynamicSectionMapper.ToViewModels(club.DynamicSections, _uploads),
+                DynamicSections = DynamicSectionMapper.ToViewModels(club.DynamicSections),
                 Activities = activities
             };
 

@@ -3,12 +3,11 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = Model.PageTitle;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
     // Page-heading background from the admin "Title Image" (falls back to the CSS class background)
     string TitleBgStyle()
         => string.IsNullOrWhiteSpace(Model.TitleImagePath)
             ? string.Empty
-            : $"background: #999 url('{ResolveApiFileUrl(Model.TitleImagePath)}') no-repeat center top; background-size: cover;";
+            : $"background: #999 url('{(Model.TitleImagePath ?? string.Empty)}') no-repeat center top; background-size: cover;";
 }
 
 <div class="clearfix"></div>
@@ -47,7 +46,7 @@
                                 <td>@row.Title</td>
                                 <td class="text-center">@row.SubLabel</td>
                                 <td>
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(row.FilePath)','@row.Title')">
+                                    <a href="javascript:void(0)" onclick="loadPdf('@(row.FilePath ?? string.Empty)','@row.Title')">
                                         <i class="fa fa-file-pdf-o" aria-hidden="true"></i> @row.Title
                                     </a>
                                 </td>

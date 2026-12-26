@@ -4,13 +4,12 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = Model.Title;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 
 <div class="clearfix"></div>
 
 <div class="page_title3 @Model.TitleImageCSSClass"
-     style="background: #999 url(@ResolveApiFileUrl(Model.TitleImagePath)) no-repeat center top;background-size: cover;">
+     style="background: #999 url(@(Model.TitleImagePath ?? string.Empty)) no-repeat center top;background-size: cover;">
     <div class="full-container">
         <h1>
             @Model.Title
@@ -87,7 +86,7 @@
                     <div id="owl-demo2" class="owl-carousel">
                         @foreach (var img in bannerImages)
                         {
-                            <div><img src="@ResolveApiFileUrl(img)" alt="" class="rimg" onerror="this.parentElement.style.display='none'"></div>
+                            <div><img src="@(img ?? string.Empty)" alt="" class="rimg" onerror="this.parentElement.style.display='none'"></div>
                         }
                     </div>
                 }
@@ -202,7 +201,7 @@
                 @if (mainImg != null)
                 {
                     <div class="one_third">
-                        <img src="@ResolveApiFileUrl(mainImg.ImagePath)" alt="@lab.LabName"
+                        <img src="@(mainImg.ImagePath ?? string.Empty)" alt="@lab.LabName"
                              onerror="this.style.display='none'" />
                     </div>
                 }
@@ -237,7 +236,7 @@
             {
                 <div class="one_half @(i % 2 == 0 ? "last" : "") animate" data-anim-type="fadeIn" data-anim-delay="300">
                     <div class="faculties_img_div">
-                        <img src="@ResolveApiFileUrl(data.ImagePath)" alt="@data.Name" onerror="this.style.display='none'" />
+                        <img src="@(data.ImagePath ?? string.Empty)" alt="@data.Name" onerror="this.style.display='none'" />
                     </div>
                     <div class="b-portfolio_info col-sm-6">
                         <div class="b-portfolio_info_title f-primary-b f-portfolio_info_title">
@@ -287,7 +286,7 @@
             {
                 <div class="one_half @(j % 2 == 0 ? "last" : "") animate" data-anim-type="fadeIn" data-anim-delay="300">
                     <div class="faculties_img_div">
-                        <img src="@ResolveApiFileUrl(data.ImagePath)" alt="@data.Name" onerror="this.style.display='none'" />
+                        <img src="@(data.ImagePath ?? string.Empty)" alt="@data.Name" onerror="this.style.display='none'" />
                     </div>
                     <div class="b-portfolio_info col-sm-6">
                         <div class="b-portfolio_info_title f-primary-b f-portfolio_info_title">
@@ -332,7 +331,7 @@
                 {
                     var title = $"{item.SemesterType} Sem {item.Semester} ({item.Year})";
                     <li class="minheight">
-                        <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(item.FilePath)','@title')">
+                        <a href="javascript:void(0)" onclick="loadPdf('@(item.FilePath ?? string.Empty)','@title')">
                             <i class="fa fa-file-pdf-o fabig" aria-hidden="true"></i>
                             @title
                         </a>
@@ -368,13 +367,13 @@
                             <li>
                                 @if ((item.FileType ?? "").ToUpper() == "PDF")
                                 {
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(item.FilePath)','@item.Title')">
+                                    <a href="javascript:void(0)" onclick="loadPdf('@(item.FilePath ?? string.Empty)','@item.Title')">
                                         <i class="fa fa-file-pdf-o" aria-hidden="true"></i> @item.Title
                                     </a>
                                 }
                                 else
                                 {
-                                    <a href="@ResolveApiFileUrl(item.FilePath)" download>
+                                    <a href="@(item.FilePath ?? string.Empty)" download>
                                         <i class="fa @((item.FileType ?? "").ToUpper() == "WORD" ? "fa-file-word-o" : "fa-file-excel-o")" aria-hidden="true"></i>
                                         @item.Title
                                     </a>
@@ -436,13 +435,13 @@
                             <li>
                                 @if ((file.FileType ?? "").ToUpper() == "PDF")
                                 {
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(file.FilePath)','@file.Title')">
+                                    <a href="javascript:void(0)" onclick="loadPdf('@(file.FilePath ?? string.Empty)','@file.Title')">
                                         <i class="fa fa-file-pdf-o" aria-hidden="true"></i> @file.Title
                                     </a>
                                 }
                                 else
                                 {
-                                    <a href="@ResolveApiFileUrl(file.FilePath)" download>
+                                    <a href="@(file.FilePath ?? string.Empty)" download>
                                         <i class="fa @((file.FileType ?? "").ToUpper() == "WORD" ? "fa-file-word-o" : "fa-file-excel-o")" aria-hidden="true"></i>
                                         @file.Title
                                     </a>
@@ -495,7 +494,7 @@
                                             <div class="col-sm-2 ">
                                                 @if (!string.IsNullOrEmpty(item.ImagePath))
                                                 {
-                                                    <img src="@ResolveApiFileUrl(item.ImagePath)" alt="" class="height180" onerror="this.style.display='none'">
+                                                    <img src="@(item.ImagePath ?? string.Empty)" alt="" class="height180" onerror="this.style.display='none'">
                                                 }
                                             </div>
 
@@ -522,7 +521,7 @@
                                             <div class="col-sm-2 ">
                                                 @if (!string.IsNullOrEmpty(item.ImagePath))
                                                 {
-                                                    <img src="@ResolveApiFileUrl(item.ImagePath)" alt="" class="height180" onerror="this.style.display='none'">
+                                                    <img src="@(item.ImagePath ?? string.Empty)" alt="" class="height180" onerror="this.style.display='none'">
                                                 }
                                             </div>
 

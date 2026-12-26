@@ -1,5 +1,4 @@
 ﻿using System.Text.RegularExpressions;
-using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Models.Dtos;
 
 namespace GECPatan.Web.Models
@@ -67,7 +66,7 @@ namespace GECPatan.Web.Models
 
     public class DynamicSectionFileViewModel
     {
-        public string Url { get; set; } = string.Empty;   // resolved by IUploadUrlResolver (Admin host for /uploads)
+        public string Url { get; set; } = string.Empty;   // absolute URL, built by GECPatan.Api
         public string Title { get; set; } = string.Empty;
         public bool IsPdf { get; set; }
         public bool IsImage { get; set; }
@@ -77,10 +76,9 @@ namespace GECPatan.Web.Models
     public static class DynamicSectionMapper
     {
         // Maps API DTOs to view models: drops untitled sections, sorts by DisplayOrder,
-        // resolves every file path through IUploadUrlResolver (uploads are served by
-        // GECPatan.Admin, not this Web app), and builds unique tab ids.
+        // uses the absolute file URLs returned by GECPatan.Api, and builds unique tab ids.
         public static List<DynamicSectionViewModel> ToViewModels(
-            IEnumerable<DynamicSectionDTO>? sections, IUploadUrlResolver uploads)
+            IEnumerable<DynamicSectionDTO>? sections)
         {
             var result = new List<DynamicSectionViewModel>();
             if (sections is null)
@@ -96,10 +94,10 @@ namespace GECPatan.Web.Models
                 var files = (s.Files ?? new())
                     .Where(f => !string.IsNullOrWhiteSpace(f.FilePath))
                     .OrderBy(f => f.DisplayOrder)
-                    .Select(f => MapFile(f, uploads))
+                    .Select(f => MapFile(f))
                     .ToList();
 
-                var fileUrl = uploads.ResolveOrNull(s.FilePath);
+                var fileUrl = string.IsNullOrWhiteSpace(s.FilePath) ? null : s.FilePath;   // already absolute (API)
 
                 var externalUrl = SafeExternalUrl(s.ExternalUrl);
 
@@ -133,14 +131,14 @@ namespace GECPatan.Web.Models
             return result;
         }
 
-        private static DynamicSectionFileViewModel MapFile(DynamicSectionFileDTO f, IUploadUrlResolver uploads)
+        private static DynamicSectionFileViewModel MapFile(DynamicSectionFileDTO f)
         {
             var type = (f.FileType ?? string.Empty).Trim().ToUpperInvariant();
             var pdf = IsPdf(type, f.FilePath);
             var image = type == "IMAGE" || (!pdf && IsImagePath(f.FilePath));
             return new DynamicSectionFileViewModel
             {
-                Url = uploads.Resolve(f.FilePath),
+                Url = f.FilePath ?? string.Empty,
                 Title = string.IsNullOrWhiteSpace(f.Title)
                     ? System.IO.Path.GetFileName(f.FilePath ?? string.Empty)
                     : f.Title!,

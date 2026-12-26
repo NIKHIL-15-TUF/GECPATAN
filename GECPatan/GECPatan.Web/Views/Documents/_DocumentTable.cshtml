@@ -2,7 +2,6 @@
 @{
     var collection = Model.Category!;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string GetFileType(string? path)
     {
@@ -68,7 +67,7 @@
             @foreach (var row in tableRows)
             {
                 var fileType = GetFileType(row.File.FilePath);
-                var resolvedUrl = ResolveApiFileUrl(row.File.FilePath);
+                var resolvedUrl = (row.File.FilePath ?? string.Empty);
                 <tr>
                     <td class="text-center">@(tableCount++)</td>
                     <td>@row.File.Title</td>

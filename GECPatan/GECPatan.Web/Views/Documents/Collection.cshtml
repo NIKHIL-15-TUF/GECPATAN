@@ -4,12 +4,11 @@
     var collection = Model.Category!;
     ViewBag.Title = collection.Title;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string titleBgStyle = "";
     if (!string.IsNullOrEmpty(collection.TitleImagePath))
     {
-        titleBgStyle = $"background-image: url('{ResolveApiFileUrl(collection.TitleImagePath)}'); background-size: cover; background-position: center;";
+        titleBgStyle = $"background-image: url('{(collection.TitleImagePath ?? string.Empty)}'); background-size: cover; background-position: center;";
     }
 
     bool hasAnyFiles = collection.HasYearSections

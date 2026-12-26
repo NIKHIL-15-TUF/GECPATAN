@@ -10,7 +10,6 @@
     // ── Helpers ────────────────────────────────────────────────────────────
     // Uploaded files/images live on GECPatan.Api's static file host, so every
     // relative path must be resolved against Api:BaseUrl.
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     // Shared by Marquee and Updates (same LinkType/Link/FilePath shapeAc
     // string ResolveItemHref(string linkType, string? link, string? filePath)
@@ -18,7 +17,7 @@
     string ResolveItemHref(string linkType, string? link, string? filePath)
     {
         if (linkType == "file")
-            return ResolveApiFileUrl(filePath);
+            return (filePath ?? string.Empty);
 
         if (linkType == "external")
         {
@@ -279,7 +278,7 @@
                         else if (!string.IsNullOrWhiteSpace(item.Image))
                         {
                             <div class="carousel-slide-item type-image">
-                                <img src="@ResolveApiFileUrl(item.Image)" alt="@item.Title" class="rimg" />
+                                <img src="@(item.Image ?? string.Empty)" alt="@item.Title" class="rimg" />
                                 @if (!string.IsNullOrWhiteSpace(item.Title))
                                 {
                                     <div class="carousel-caption">@item.Title</div>
@@ -320,7 +319,7 @@
                             <div class="carousel-video-wrapper">
                                 @if (IsDirectVideo(item.VideoUrl))
                                 {
-                                    <video controls preload="metadata" src="@ResolveApiFileUrl(item.VideoUrl)"></video>
+                                    <video controls preload="metadata" src="@(item.VideoUrl ?? string.Empty)"></video>
                                 }
                                 else
                                 {
@@ -358,7 +357,7 @@
                     @if (!string.IsNullOrWhiteSpace(principalPhoto))
                     {
                         <div class="principalimage">
-                            <img src="@ResolveApiFileUrl(principalPhoto)" alt="Principal Photo" />
+                            <img src="@(principalPhoto ?? string.Empty)" alt="Principal Photo" />
                         </div>
                     }
                     <h4 class="principalname">@principalName</h4>
@@ -451,7 +450,7 @@
             {
                 <div class="item">
                     <div class="recruiter-logo-card">
-                        <img src="@ResolveApiFileUrl(r.LogoPath)" alt="@r.Name" />
+                        <img src="@(r.LogoPath ?? string.Empty)" alt="@r.Name" />
                     </div>
                 </div>
             }

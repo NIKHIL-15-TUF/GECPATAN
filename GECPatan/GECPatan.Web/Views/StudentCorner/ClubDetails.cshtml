@@ -6,7 +6,6 @@
     // Uploaded images/files are served by GECPatan.Api's own static file
     // middleware, not by this Web app -- same reasoning as
     // DepartmentViewModel.ApiBaseUrl / ResolveApiFileUrl in Department/Index.cshtml.
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 
 <div class="clearfix"></div>
@@ -60,7 +59,7 @@
                 @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
                 {
                     <div class="container center-block">
-                        <img src="@ResolveApiFileUrl(Model.CoverImage)" alt="@Model.Title" class="center-block">
+                        <img src="@(Model.CoverImage ?? string.Empty)" alt="@Model.Title" class="center-block">
                     </div>
                 }
                 <div class="clearfix margin_top1"></div>
@@ -105,7 +104,7 @@
                     <div class="one_half animate @(count % 2 == 0 ? "last" : "")" data-anim-type="fadeIn" data-anim-delay="400">
                         @if (!string.IsNullOrWhiteSpace(item.ImagePath))
                         {
-                            <img src="@ResolveApiFileUrl(item.ImagePath)" alt="@item.Name">
+                            <img src="@(item.ImagePath ?? string.Empty)" alt="@item.Name">
                         }
                         <h5>@item.Name <em>@item.Position</em></h5>
                         <text>@item.Department</text>
@@ -141,14 +140,14 @@
                             <li>
                                 @if (string.Equals(file.FileType, "PDF", StringComparison.OrdinalIgnoreCase))
                                 {
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(file.FilePath)','@file.Title')">
+                                    <a href="javascript:void(0)" onclick="loadPdf('@(file.FilePath ?? string.Empty)','@file.Title')">
                                         <i class="fa fa-file-pdf-o" aria-hidden="true"></i>
                                         @file.Title
                                     </a>
                                 }
                                 else
                                 {
-                                    <a href="@ResolveApiFileUrl(file.FilePath)" target="_blank" download>
+                                    <a href="@(file.FilePath ?? string.Empty)" target="_blank" download>
                                         <i class="fa @(string.Equals(file.FileType, "WORD", StringComparison.OrdinalIgnoreCase) ? "fa-file-word-o" : "fa-file-excel-o")" aria-hidden="true"></i>
                                         @file.Title
                                     </a>

@@ -1,6 +1,5 @@
 @model GECPatan.Web.Models.HeaderViewModel
 @{
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 <div class="top_nav">
     <div class="full-container">
@@ -17,7 +16,7 @@
             {
                 var href = string.IsNullOrWhiteSpace(item.Link)
                     ? "javascript:void(0)"
-                    : (item.LinkType == "PDF" ? ResolveApiFileUrl(item.Link) : item.Link);
+                    : (item.LinkType == "PDF" ? (item.Link ?? string.Empty) : item.Link);
                 var target = item.OpenInNewTab ? "_blank" : "_self";
                 <a href="@href" target="@target" class="tpbut">@item.MenuText</a>
             }

@@ -1,10 +1,6 @@
 ﻿using GECPatan.Web.Services;
-using GECPatan.Web.Services.Uploads;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Resolves /uploads/* paths from the API to the Admin host (Admin:BaseUrl); see IUploadUrlResolver.
-builder.Services.AddUploadUrlResolver(builder.Configuration);
 
 builder.Services.AddHttpClient<IHomeApiService, HomeApiService>(client =>
 {

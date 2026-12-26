@@ -7,7 +7,6 @@
 
     ViewBag.Title = activity.Title;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 
 <div class="page_title3 engg_title">
@@ -38,7 +37,7 @@
                     @foreach (var img in activity.Images.OrderBy(x => x.DisplayOrder))
                     {
                         <div class="item">
-                            <img src="@ResolveApiFileUrl(img.ImagePath)"
+                            <img src="@(img.ImagePath ?? string.Empty)"
                                  alt="@activity.Title"
                                  class="img-fluid rounded shadow-sm" />
                         </div>
@@ -89,7 +88,7 @@
                         @foreach (var file in activity.Files.OrderBy(x => x.DisplayOrder))
                         {
                             <li class="mb-2">
-                                <a href="@ResolveApiFileUrl(file.FilePath)"
+                                <a href="@(file.FilePath ?? string.Empty)"
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    class="text-decoration-none text-dark">
