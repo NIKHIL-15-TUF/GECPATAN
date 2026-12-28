@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Dashboard";
 }
- 
+
 <!-- Alerts -->
 @if (Model.Alerts.Any())
 {
@@ -16,7 +16,7 @@
         </div>
     }
 }
- 
+
 <!-- Stats Row -->
 <div class="row">
     <div class="row">
@@ -52,9 +52,6 @@
             StatCard("Committees", Model.CommitteeCount, "fa-users", "warning", "CampusCommittee", "Index");
         }
         @{
-            StatCard("News & Notices", Model.NewsCount, "fa-newspaper", "info", "NewsItem", "Index");
-        }
-        @{
             StatCard("Activities", Model.ActivityCount, "fa-calendar-alt", "success", "Activity", "Index");
         }
         @{
@@ -83,10 +80,10 @@
         StatCard("Users", Model.UserCount, "fa-users-cog", "danger", "UserManagement", "Index");
     }
 </div>
- 
+
 <!-- Quick Actions + Recent Activity -->
 <div class="row">
- 
+
     <!-- Quick Actions -->
     <div class="col-md-4">
         <div class="card">
@@ -97,12 +94,6 @@
             </div>
             <div class="card-body p-2">
                 <div class="row">
-                    <div class="col-6 mb-2">
-                        <a asp-controller="NewsItem" asp-action="Create"
-                           class="btn btn-outline-info btn-block btn-sm">
-                            <i class="fas fa-plus mr-1"></i>Add News
-                        </a>
-                    </div>
                     <div class="col-6 mb-2">
                         <a asp-controller="Faculty" asp-action="Create"
                            class="btn btn-outline-success btn-block btn-sm">
@@ -137,7 +128,7 @@
             </div>
         </div>
     </div>
- 
+
     <!-- Recent Activity -->
     <div class="col-md-8">
         <div class="card">

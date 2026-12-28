@@ -32,9 +32,9 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <style>
-            .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
-                background-color: #1a237e;
-            }
+        .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active {
+            background-color: #1a237e;
+        }
     </style>
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
@@ -370,7 +370,6 @@
                                 }
                             }
 
-                           
                             @* ── MANDATORY DISCLOUSRE ────────────────────────── *@
                             @if (isAdmin)
                             {
@@ -435,7 +434,7 @@
                                     <a asp-controller="ImportantDocument"
                                        asp-action="Index"
                                        class="nav-link @(ctrl == "ImportantDocument" ? "active" : "")">
-                                            <i class="nav-icon fas fa-folder-open"></i>
+                                        <i class="nav-icon fas fa-folder-open"></i>
                                         <p>Important Docs</p>
                                     </a>
                                 </li>
@@ -453,14 +452,6 @@
                                        class="nav-link @(ctrl == "MoU" ? "active" : "")">
                                         <i class="nav-icon fas fa-handshake"></i>
                                         <p>MoU Documents</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a asp-controller="NewsItem"
-                                       asp-action="Index"
-                                       class="nav-link @(ctrl == "NewsItem" ? "active" : "")">
-                                        <i class="nav-icon fas fa-newspaper"></i>
-                                        <p>News & Notices</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
@@ -491,6 +482,20 @@
                                        class="nav-link @(ctrl == "ResearchGrant" ? "active" : "")">
                                         <i class="nav-icon fas fa-microscope"></i>
                                         <p>Research Grants</p>
+                                    </a>
+                                </li>
+                            }
+
+                            @* ── ACHIEVEMENTS ───────────────────────── *@
+                            @if (isAdmin || isPrin || isHOD || isCH)
+                            {
+                                <li class="nav-header">ACHIEVEMENTS</li>
+                                <li class="nav-item">
+                                    <a asp-controller="Achievement"
+                                       asp-action="Index"
+                                       class="nav-link @(ctrl == "Achievement" ? "active" : "")">
+                                        <i class="nav-icon fas fa-trophy"></i>
+                                        <p>Achievements</p>
                                     </a>
                                 </li>
                             }
@@ -613,40 +618,40 @@
         @* Keep the side menu where it was: every click loads a new page, which
            would otherwise reset the menu's scroll to the top. *@
         <script>
-                    (function () {
-                        var sb = document.querySelector('.main-sidebar .sidebar');
-                        if (!sb) return;
-                        var KEY = 'adminSidebarScroll';
+            (function () {
+                var sb = document.querySelector('.main-sidebar .sidebar');
+                if (!sb) return;
+                var KEY = 'adminSidebarScroll';
 
-                        function restore() {
-                            var saved = null;
-                            try { saved = sessionStorage.getItem(KEY); } catch (e) { }
-                            if (saved !== null) {
-                                sb.scrollTop = parseInt(saved, 10) || 0;
-                            } else {
-                                // first visit: make sure the current page's menu item is visible
-                                var a = sb.querySelector('.nav-link.active');
-                                if (a) {
-                                    var r = a.getBoundingClientRect(), s = sb.getBoundingClientRect();
-                                    if (r.bottom > s.bottom || r.top < s.top)
-                                        sb.scrollTop += (r.top - s.top) - s.height / 3;
-                                }
-                            }
+                function restore() {
+                    var saved = null;
+                    try { saved = sessionStorage.getItem(KEY); } catch (e) { }
+                    if (saved !== null) {
+                        sb.scrollTop = parseInt(saved, 10) || 0;
+                    } else {
+                        // first visit: make sure the current page's menu item is visible
+                        var a = sb.querySelector('.nav-link.active');
+                        if (a) {
+                            var r = a.getBoundingClientRect(), s = sb.getBoundingClientRect();
+                            if (r.bottom > s.bottom || r.top < s.top)
+                                sb.scrollTop += (r.top - s.top) - s.height / 3;
                         }
+                    }
+                }
 
-                        restore();                                           // before first paint
-                        window.addEventListener('load', restore);            // after layout settles
+                restore();                                           // before first paint
+                window.addEventListener('load', restore);            // after layout settles
 
-                        var queued = false;
-                        function save() {
-                            try { sessionStorage.setItem(KEY, sb.scrollTop); } catch (e) { }
-                            queued = false;
-                        }
-                        sb.addEventListener('scroll', function () {
-                            if (!queued) { queued = true; requestAnimationFrame(save); }
-                        }, { passive: true });
-                        window.addEventListener('pagehide', save);
-                    })();
+                var queued = false;
+                function save() {
+                    try { sessionStorage.setItem(KEY, sb.scrollTop); } catch (e) { }
+                    queued = false;
+                }
+                sb.addEventListener('scroll', function () {
+                    if (!queued) { queued = true; requestAnimationFrame(save); }
+                }, { passive: true });
+                window.addEventListener('pagehide', save);
+            })();
         </script>
 
         <!-- ══════════════════════════════════════════════════════════

@@ -107,19 +107,6 @@ namespace GECPatan.Admin.Controllers
                 DepartmentCount = await _context.Departments.CountAsync(),
                 FacultyCount = await _context.Faculties.CountAsync(),
                 CommitteeCount = await _context.CampusCommittees.CountAsync(),
-                NewsCount = await _context.NewsLetters.CountAsync(),
-
-                RecentNews = await _context.NewsLetters
-                    .OrderByDescending(n => n.UpdatedDate)
-                    .Take(5)
-                    .Select(n => new RecentItemVM
-                    {
-                        Id = n.Id,
-                        Title = n.Title,
-                        Date = n.UpdatedDate.HasValue
-                            ? n.UpdatedDate.Value.ToString("dd MMM yyyy")
-                            : ""
-                    }).ToListAsync(),
 
                 RecentActivities = await _context.Activities
                     .OrderByDescending(a => a.CreatedDate)

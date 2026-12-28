@@ -13,11 +13,9 @@
         public int DepartmentCount { get; set; }
         public int FacultyCount { get; set; }
         public int CommitteeCount { get; set; }
-        public int NewsCount { get; set; }
         public int ActiveUsersCount { get; set; }
         public int PendingPasswordUsers { get; set; }
         public string? ActivePrincipal { get; set; }
-        public List<RecentItemVM> RecentNews { get; set; } = new();
         public List<RecentItemVM> RecentActivities { get; set; } = new();
     }
 
@@ -60,12 +58,10 @@
         public bool IsPublished { get; set; }
         public string? ContentPreview { get; set; }
         public DateTime? LastUpdated { get; set; }
-        //public int NewsCount { get; set; }
         //public int ContentPageCount { get; set; }
         //public int ActivityCount { get; set; }
         //public int AchievementCount { get; set; }
         //public int MarqueeCount { get; set; }
-        //public List<RecentItemVM> RecentNews { get; set; } = new();
         //public List<RecentItemVM> RecentPages { get; set; } = new();
     }
 

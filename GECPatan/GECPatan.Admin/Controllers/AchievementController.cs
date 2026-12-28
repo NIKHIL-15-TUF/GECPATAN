@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GECPatan.Admin.Controllers
 {
-    [Authorize(Roles = "SuperAdmin,HOD,ContentEditor,Principal")]
+    [Authorize(Roles = "SuperAdmin,HOD,CommitteeHead,Principal")]
     public class AchievementController : Controller
     {
         private const string UploadFolder = "achievements";
@@ -41,13 +41,26 @@ namespace GECPatan.Admin.Controllers
         public async Task<IActionResult> Index(int? deptId, int? committeeId, int? year)
         {
             ViewData["Title"] = "Achievements";
+
+            // Committee heads only ever see their own committee, whatever the query string says.
+            var committees = _context.CampusCommittees.AsNoTracking();
+            var achievements = _context.Achievements.AsNoTracking().Where(a => !a.IsDeleted);
+            if (IsCommitteeScoped)
+            {
+                var ownId = await GetOwnCommitteeIdAsync();
+                if (ownId == null) return Forbid();
+                committeeId = ownId;
+                committees = committees.Where(x => x.Id == ownId);
+                achievements = achievements.Where(a => a.CommitteeId == ownId);
+            }
+
             ViewBag.Departments = new SelectList(
                 await _context.Departments.OrderBy(d => d.Name).AsNoTracking().ToListAsync(), "DeptId", "Name", deptId);
             ViewBag.Committees = new SelectList(
-                await _context.CampusCommittees.OrderBy(c => c.Title).AsNoTracking().ToListAsync(), "Id", "Title", committeeId);
+                await committees.OrderBy(c => c.Title).ToListAsync(), "Id", "Title", committeeId);
 
-            var years = await _context.Achievements
-                .Where(a => a.Year.HasValue && !a.IsDeleted)
+            var years = await achievements
+                .Where(a => a.Year.HasValue)
                 .Select(a => a.Year!.Value)
                 .Distinct()
                 .OrderByDescending(y => y)
@@ -55,7 +68,7 @@ namespace GECPatan.Admin.Controllers
             ViewBag.Years = new SelectList(years.Select(y => new { Value = y, Text = y.ToString() }), "Value", "Text", year);
             ViewBag.SelectedYear = year;
 
-            var query = _context.Achievements.AsNoTracking().Where(a => !a.IsDeleted);
+            var query = achievements;
             if (deptId.HasValue) query = query.Where(a => a.DeptId == deptId);
             if (committeeId.HasValue) query = query.Where(a => a.CommitteeId == committeeId);
             if (year.HasValue) query = query.Where(a => a.Year == year);
@@ -81,6 +94,7 @@ namespace GECPatan.Admin.Controllers
         public async Task<IActionResult> Create()
         {
             ViewData["Title"] = "Add Achievement";
+            if (IsCommitteeScoped && await GetOwnCommitteeIdAsync() == null) return Forbid();
             return View(await BuildCreateVM(new AchievementCreateVM()));
         }
 
@@ -97,6 +111,14 @@ namespace GECPatan.Admin.Controllers
                 var currentUser = await GetCurrentUserAsync();
                 if (currentUser?.DeptId == null || model.DeptId != currentUser.DeptId)
                     return Forbid();
+            }
+
+            // A committee head's achievement always belongs to their committee; the department link is optional.
+            if (IsCommitteeScoped)
+            {
+                var committeeId = await GetOwnCommitteeIdAsync();
+                if (committeeId == null) return Forbid();
+                model.CommitteeId = committeeId;
             }
 
             if (!ModelState.IsValid)
@@ -184,6 +206,13 @@ namespace GECPatan.Admin.Controllers
                     return Forbid();
             }
 
+            if (IsCommitteeScoped)
+            {
+                var committeeId = await GetOwnCommitteeIdAsync();
+                if (committeeId == null || a.CommitteeId != committeeId)
+                    return Forbid();
+            }
+
             var vm = new AchievementEditVM
             {
                 Id = a.Id,
@@ -221,6 +250,15 @@ namespace GECPatan.Admin.Controllers
                 // whatever department the form is trying to move it to.
                 if (currentUser?.DeptId == null || a.DeptId != currentUser.DeptId || model.DeptId != currentUser.DeptId)
                     return Forbid();
+            }
+
+            // Committee heads can't edit other committees' records, or move their own elsewhere.
+            if (IsCommitteeScoped)
+            {
+                var committeeId = await GetOwnCommitteeIdAsync();
+                if (committeeId == null || a.CommitteeId != committeeId)
+                    return Forbid();
+                model.CommitteeId = committeeId;
             }
 
             if (!ModelState.IsValid)
@@ -317,6 +355,13 @@ namespace GECPatan.Admin.Controllers
                     return Forbid();
             }
 
+            if (IsCommitteeScoped)
+            {
+                var committeeId = await GetOwnCommitteeIdAsync();
+                if (committeeId == null || a.CommitteeId != committeeId)
+                    return Forbid();
+            }
+
             a.IsVisible = !a.IsVisible;
 
             try
@@ -376,7 +421,15 @@ namespace GECPatan.Admin.Controllers
         {
             departments.AddRange(await _context.Departments.OrderBy(d => d.Name).AsNoTracking()
                 .Select(d => new SelectListItem { Value = d.DeptId.ToString(), Text = d.Name }).ToListAsync());
-            committees.AddRange(await _context.CampusCommittees.OrderBy(c => c.Title).AsNoTracking()
+            var allowed = _context.CampusCommittees.AsNoTracking();
+            if (IsCommitteeScoped)
+            {
+                var ownId = await GetOwnCommitteeIdAsync();
+                allowed = allowed.Where(c => c.Id == ownId);
+            }
+            ViewData["CommitteeLocked"] = IsCommitteeScoped;
+
+            committees.AddRange(await allowed.OrderBy(c => c.Title)
                 .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Title }).ToListAsync());
         }
 
@@ -419,6 +472,13 @@ namespace GECPatan.Admin.Controllers
         }
 
         private void CleanupOrphanFile(string? path) => TryDeleteFile(path, "orphan cleanup");
+
+        private bool IsCommitteeScoped =>
+            User.IsInRole(AppRoles.CommitteeHead)
+            && !User.IsInRole(AppRoles.SuperAdmin)
+            && !User.IsInRole(AppRoles.Principal);
+
+        private async Task<int?> GetOwnCommitteeIdAsync() => (await GetCurrentUserAsync())?.CommitteeId;
 
         private async Task<ApplicationUser?> GetCurrentUserAsync()
         {
