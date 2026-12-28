@@ -7,7 +7,6 @@
     // Files/images here are served by GECPatan.Api's static file middleware,
     // not by this Web app -- same reasoning as ResolveApiFileUrl in
     // Department/Index.cshtml.
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     var hasObjectivesTabContent = Model.Objectives.Any()
         || Model.SubObjectives.Any()
@@ -18,7 +17,7 @@
 <div class="clearfix"></div>
 
 <div class="page_title3 @Model.TitleImageCSSClass"
-     style="background: #999 url(@ResolveApiFileUrl(Model.TitleImagePath)) no-repeat center top;background-size: cover;">
+     style="background: #999 url(@(Model.TitleImagePath ?? string.Empty)) no-repeat center top;background-size: cover;">
     <div class="full-container">
         <h1>
             @Model.Title
@@ -87,7 +86,7 @@
                 @if (!string.IsNullOrEmpty(Model.MeasureImagePath))
                 {
                     <div class="center-block">
-                        <img src="@ResolveApiFileUrl(Model.MeasureImagePath)" alt="" class="center-block" onerror="this.style.display='none'" />
+                        <img src="@(Model.MeasureImagePath ?? string.Empty)" alt="" class="center-block" onerror="this.style.display='none'" />
                     </div>
                     <div class="clearfix margin_top1"></div>
                 }
@@ -110,7 +109,7 @@
                     @if (!string.IsNullOrEmpty(Model.PageFlyerPath))
                     {
                         <div class="clearfix margin_top3"></div>
-                        <a href="@ResolveApiFileUrl(Model.PageFlyerPath)" class="read-more-button" download>
+                        <a href="@(Model.PageFlyerPath ?? string.Empty)" class="read-more-button" download>
                             Download Flyer
                         </a>
                     }
@@ -169,7 +168,7 @@
                     @if (!string.IsNullOrEmpty(Model.BulletPointsImagePath))
                     {
                         <div class="center-block">
-                            <img src="@ResolveApiFileUrl(Model.BulletPointsImagePath)" alt="" class="center-block" onerror="this.style.display='none'" />
+                            <img src="@(Model.BulletPointsImagePath ?? string.Empty)" alt="" class="center-block" onerror="this.style.display='none'" />
                         </div>
                         <div class="clearfix margin_top1"></div>
                     }
@@ -195,7 +194,7 @@
                     @if (!string.IsNullOrEmpty(Model.SubObjImagePath))
                     {
                         <div class="center-block">
-                            <img src="@ResolveApiFileUrl(Model.SubObjImagePath)" alt="" class="center-block" onerror="this.style.display='none'" />
+                            <img src="@(Model.SubObjImagePath ?? string.Empty)" alt="" class="center-block" onerror="this.style.display='none'" />
                         </div>
                         <div class="clearfix margin_top1"></div>
                     }
@@ -239,7 +238,7 @@
                         @foreach (var item in Model.Members)
                         {
                             <div class="one_half animate @(memberCount % 2 == 0 ? "last" : "")" data-anim-type="fadeIn" data-anim-delay="400">
-                                <img src="@ResolveApiFileUrl(item.ImagePath)" alt="" onerror="this.style.display='none'">
+                                <img src="@(item.ImagePath ?? string.Empty)" alt="" onerror="this.style.display='none'">
                                 <h5>@item.Name <em>@item.Position</em></h5>
                                 <text>@item.Department</text>
                                 <text>@item.Email</text>
@@ -259,7 +258,7 @@
                         @foreach (var item in group.Members)
                         {
                             <div class="one_half animate @(memberCount % 2 == 0 ? "last" : "")" data-anim-type="fadeIn" data-anim-delay="400">
-                                <img src="@ResolveApiFileUrl(item.ImagePath)" alt="" onerror="this.style.display='none'">
+                                <img src="@(item.ImagePath ?? string.Empty)" alt="" onerror="this.style.display='none'">
                                 <h5>@item.Name <em>@item.Position</em></h5>
                                 <text>@item.Department</text>
                                 <text>@item.Email</text>
@@ -410,7 +409,7 @@
                         {
                             <div class="image_section">
                                 <div class="col-md-2">
-                                    <img src="@ResolveApiFileUrl(firstImg.ImagePath)" class="rimg" onerror="this.parentElement.parentElement.style.display='none'" />
+                                    <img src="@(firstImg.ImagePath ?? string.Empty)" class="rimg" onerror="this.parentElement.parentElement.style.display='none'" />
                                 </div>
                             </div>
                         }
@@ -431,13 +430,13 @@
                             <li>
                                 @if ((file.FileType ?? "").ToUpper() == "PDF")
                                 {
-                                    <a href="javascript:void(0)" onclick="loadPdf('@ResolveApiFileUrl(file.FilePath)','@file.Title')">
+                                    <a href="javascript:void(0)" onclick="loadPdf('@(file.FilePath ?? string.Empty)','@file.Title')">
                                         <i class="fa fa-file-pdf-o" aria-hidden="true"></i> @file.Title
                                     </a>
                                 }
                                 else
                                 {
-                                    <a href="@ResolveApiFileUrl(file.FilePath)" download>
+                                    <a href="@(file.FilePath ?? string.Empty)" download>
                                         <i class="fa @((file.FileType ?? "").ToUpper() == "WORD" ? "fa-file-word-o" : "fa-file-excel-o")" aria-hidden="true"></i>
                                         @file.Title
                                     </a>

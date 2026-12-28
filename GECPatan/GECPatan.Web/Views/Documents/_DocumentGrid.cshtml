@@ -2,7 +2,6 @@
 @{
     var collection = Model.Category!;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string GetFileType(string? path)
     {
@@ -102,7 +101,7 @@
                     @foreach (var file in yearSection.Files.OrderBy(f => f.DisplayOrder))
                     {
                         var fileType = GetFileType(file.FilePath);
-                        var resolvedUrl = ResolveApiFileUrl(file.FilePath);
+                        var resolvedUrl = (file.FilePath ?? string.Empty);
                         <li class="minheight @(count % 5 == 0 ? "last" : "")">
                             @if (fileType == "PDF")
                             {
@@ -134,7 +133,7 @@ else
                 @foreach (var file in collection.DirectFiles.OrderBy(f => f.DisplayOrder))
                 {
                     var fileType = GetFileType(file.FilePath);
-                    var resolvedUrl = ResolveApiFileUrl(file.FilePath);
+                    var resolvedUrl = (file.FilePath ?? string.Empty);
                     <li class="minheight @(count % 5 == 0 ? "last" : "")">
                         @if (fileType == "PDF")
                         {

@@ -63,7 +63,10 @@
                     <div class="form-group">
                         <label asp-for="CommitteeId" class="font-weight-bold"></label>
                         <select asp-for="CommitteeId" asp-items="Model.Committees" class="form-control">
-                            <option value="">-- None --</option>
+                            @if (ViewData["CommitteeLocked"] is not true)
+                            {
+                                <option value="">-- None --</option>
+                            }
                         </select>
                     </div>
                     <div class="form-group">

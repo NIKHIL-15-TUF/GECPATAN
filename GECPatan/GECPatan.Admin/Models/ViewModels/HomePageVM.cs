@@ -159,7 +159,6 @@ namespace GECPatan.Admin.Models.ViewModels
         public int DepartmentCount { get; set; }
         public int FacultyCount { get; set; }
         public int CommitteeCount { get; set; }
-        public int NewsCount { get; set; }
         public int ActivityCount { get; set; }
         public int AchievementCount { get; set; }
         public int StudentClubCount { get; set; }

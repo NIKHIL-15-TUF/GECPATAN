@@ -1,6 +1,5 @@
 @model GECPatan.Web.Models.FooterViewModel
 @{
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 }
 <div class="clearfix"></div>
 
@@ -63,7 +62,7 @@
                     {
                         var href = string.IsNullOrWhiteSpace(item.Link)
                             ? "javascript:void(0)"
-                            : (item.LinkType == "PDF" ? ResolveApiFileUrl(item.Link) : item.Link);
+                            : (item.LinkType == "PDF" ? (item.Link ?? string.Empty) : item.Link);
                         var target = item.OpenInNewTab ? "_blank" : "_self";
                         <li><a href="@href" target="@target"><i class="fa fa-circle"></i> @item.MenuText</a></li>
                     }

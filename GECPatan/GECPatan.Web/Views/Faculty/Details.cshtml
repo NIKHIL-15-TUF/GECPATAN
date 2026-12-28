@@ -2,7 +2,6 @@
 @{
     Layout = null;
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string FormatRange(string? from, string? to)
     {
@@ -34,7 +33,7 @@
         <div class="one_fourth text-center">
             @if (!string.IsNullOrEmpty(Model.ImagePath))
             {
-                <img src="@ResolveApiFileUrl(Model.ImagePath)" alt="@Model.Name"
+                <img src="@(Model.ImagePath ?? string.Empty)" alt="@Model.Name"
                      class="img-fluid rounded-circle shadow" onerror="this.style.display='none'">
             }
         </div>

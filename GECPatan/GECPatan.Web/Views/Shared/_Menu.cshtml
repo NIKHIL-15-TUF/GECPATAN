@@ -7,12 +7,11 @@
     // PdfPath comes back as a relative path saved on Admin's disk, which
     // Api's static file middleware serves from Admin's wwwroot. It must be
     // resolved against Api's host, not this Web app's.
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     string Href(GECPatan.Web.Models.Dtos.MenuItemDTO m)
     {
         if (string.IsNullOrWhiteSpace(m.Link)) return "javascript:void(0)";
-        return m.LinkType == "PDF" ? ResolveApiFileUrl(m.Link) : m.Link;
+        return m.LinkType == "PDF" ? (m.Link ?? string.Empty) : m.Link;
     }
 
     string Target(GECPatan.Web.Models.Dtos.MenuItemDTO m)

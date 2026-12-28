@@ -3,7 +3,6 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "Gallery";
 
-    string ResolveApiFileUrl(string? path) => Uploads.Resolve(path);
 
     // cubeportfolio filter classes must be valid CSS identifiers —
     // slugify the category name the same way for both the filter
@@ -52,7 +51,7 @@
                 <div class="cbp-item @SlugifyCategory(img.Category)">
                     <div class="cbp-caption">
                         <div class="cbp-caption-defaultWrap">
-                            <img src="@ResolveApiFileUrl(img.ImagePath)" alt="@img.Caption" onerror="this.parentElement.parentElement.style.display='none'">
+                            <img src="@(img.ImagePath ?? string.Empty)" alt="@img.Caption" onerror="this.parentElement.parentElement.style.display='none'">
                         </div>
                     </div>
                 </div>

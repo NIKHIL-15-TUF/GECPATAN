@@ -1,5 +1,4 @@
 ﻿using GECPatan.Web.Models;
-using GECPatan.Web.Services.Uploads;
 using GECPatan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,13 +8,11 @@ namespace GECPatan.Web.Controllers
     {
         private readonly IDepartmentApiService _api;
         private readonly IConfiguration _configuration;
-        private readonly IUploadUrlResolver _uploads;
 
-        public DepartmentController(IDepartmentApiService api, IConfiguration configuration, IUploadUrlResolver uploads)
+        public DepartmentController(IDepartmentApiService api, IConfiguration configuration)
         {
             _api = api;
             _configuration = configuration;
-            _uploads = uploads;
         }
 
         // GET /Department/5
@@ -65,7 +62,7 @@ namespace GECPatan.Web.Controllers
                 Mission = dept.Missions,
                 PEOs = dept.PEOs,
                 PSOs = dept.PSOs,
-                DynamicSections = DynamicSectionMapper.ToViewModels(dept.DynamicSections, _uploads),
+                DynamicSections = DynamicSectionMapper.ToViewModels(dept.DynamicSections),
                 FacultyList = facultyTask.Result,
                 Labs = labsTask.Result,
                 TimeTable = timetableTask.Result,
