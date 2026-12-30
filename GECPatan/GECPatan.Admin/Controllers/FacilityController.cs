@@ -1,4 +1,5 @@
-﻿using GECPatan.Core.Data;
+﻿using GECPatan.Admin.Helpers;
+using GECPatan.Core.Data;
 using GECPatan.Core.Models.Domain;
 using GECPatan.Core.Services.FileStorage;
 using GECPatan.Admin.Models.ViewModels;
@@ -240,10 +241,14 @@ namespace GECPatan.Admin.Controllers
             f.About = model.About;
             f.BlogspotLink = model.BlogspotLink;
 
-            ReplaceTextList(_context.FacilityVisions, f.Visions, VisionText,
+            _context.FacilityVisions.SyncTextList(f.Visions, VisionText,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.VisionText = text; x.DisplayOrder = order; },
                 (text, order) => new FacilityVision { FacilityId = id, VisionText = text, DisplayOrder = order });
 
-            ReplaceTextList(_context.FacilityMissions, f.Missions, MissionText,
+            _context.FacilityMissions.SyncTextList(f.Missions, MissionText,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.MissionText = text; x.DisplayOrder = order; },
                 (text, order) => new FacilityMission { FacilityId = id, MissionText = text, DisplayOrder = order });
 
             try
@@ -552,22 +557,6 @@ namespace GECPatan.Admin.Controllers
                 ? new List<string>()
                 : raw.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
 
-        /// <summary>
-        /// Replaces a child text list (vision / mission) with the newline-separated
-        /// values submitted by the form.
-        /// </summary>
-        private static void ReplaceTextList<T>(
-            DbSet<T> set,
-            IEnumerable<T> existing,
-            string? rawItems,
-            Func<string, int, T> factory) where T : class
-        {
-            set.RemoveRange(existing.ToList());
-
-            int order = 0;
-            foreach (var text in SplitLines(rawItems))
-                set.Add(factory(text, order++));
-        }
 
         /// <summary>
         /// Deletes a file and never throws. A failed delete is logged so it can be
