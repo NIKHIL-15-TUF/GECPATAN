@@ -1,4 +1,5 @@
-﻿using GECPatan.Core.Data;
+﻿using GECPatan.Admin.Helpers;
+using GECPatan.Core.Data;
 using GECPatan.Core.Models.Domain;
 using GECPatan.Admin.Models.ViewModels;
 using GECPatan.Core.Services.FileStorage;
@@ -280,20 +281,24 @@ namespace GECPatan.Admin.Controllers
             if (newBulletPointsImagePath != null) c.BulletPointsImagePath = newBulletPointsImagePath;
             if (newPageFlyerPath != null) c.PageFlyerPath = newPageFlyerPath;
 
-            _context.CommitteeVisions.RemoveRange(c.Visions);
-            ReplaceTextList(_context.CommitteeVisions, VisionItems,
+            _context.CommitteeVisions.SyncTextList(c.Visions, VisionItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.VisionText = text; x.DisplayOrder = order; },
                 (text, order) => new CommitteeVision { CommitteeId = id, VisionText = text, DisplayOrder = order });
 
-            _context.CommitteeMissions.RemoveRange(c.Missions);
-            ReplaceTextList(_context.CommitteeMissions, MissionItems,
+            _context.CommitteeMissions.SyncTextList(c.Missions, MissionItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.MissionText = text; x.DisplayOrder = order; },
                 (text, order) => new CommitteeMission { CommitteeId = id, MissionText = text, DisplayOrder = order });
 
-            _context.CommitteeObjectives.RemoveRange(c.Objectives);
-            ReplaceTextList(_context.CommitteeObjectives, ObjectiveItems,
+            _context.CommitteeObjectives.SyncTextList(c.Objectives, ObjectiveItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.ObjectiveText = text; x.DisplayOrder = order; },
                 (text, order) => new CommitteeObjective { CommitteeId = id, ObjectiveText = text, DisplayOrder = order });
 
-            _context.CommitteeSubObjectives.RemoveRange(c.SubObjectives);
-            ReplaceTextList(_context.CommitteeSubObjectives, SubObjectiveItems,
+            _context.CommitteeSubObjectives.SyncTextList(c.SubObjectives, SubObjectiveItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.SubObjectiveText = text; x.DisplayOrder = order; },
                 (text, order) => new CommitteeSubObjective { CommitteeId = id, SubObjectiveText = text, DisplayOrder = order });
 
             try
@@ -514,27 +519,6 @@ namespace GECPatan.Admin.Controllers
 
         // ── HELPERS ───────────────────────────────────────
 
-        /// <summary>
-        /// Replaces a committee's child text-list collection (Vision, Mission,
-        /// Objective, SubObjective items) with the newline-separated values
-        /// submitted by the form, assigning a real, increasing DisplayOrder to
-        /// each — the previous SaveList() helper took an order counter but
-        /// never actually passed it to the created entity, so every item was
-        /// silently saved with DisplayOrder = 0.
-        /// </summary>
-        private void ReplaceTextList<T>(DbSet<T> set, string? rawItems, Func<string, int, T> factory) where T : class
-        {
-            if (string.IsNullOrEmpty(rawItems)) return;
-
-            var items = rawItems.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-            int order = 0;
-            foreach (var raw in items)
-            {
-                var text = raw.Trim();
-                if (text.Length == 0) continue;
-                set.Add(factory(text, order++));
-            }
-        }
 
         /// <summary>
         /// Deletes a single file and never throws — a failed delete here

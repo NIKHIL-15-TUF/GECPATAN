@@ -143,9 +143,7 @@ namespace GECPatan.Admin.Controllers
                     }
                 }
 
-                AddAuditLog("Created", page.Id, page.Title);
-
-                // Persist title image path, carousel rows, and audit entry together.
+                // Persist title image path and carousel rows together.
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
@@ -330,7 +328,6 @@ namespace GECPatan.Admin.Controllers
 
             try
             {
-                AddAuditLog("Updated", page.Id, page.Title);
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException ex)
@@ -489,7 +486,6 @@ namespace GECPatan.Admin.Controllers
 
             try
             {
-                AddAuditLog("Deleted", page.Id, page.Title);
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -618,27 +614,5 @@ namespace GECPatan.Admin.Controllers
                 TryDeleteFile(path, "orphan cleanup");
         }
 
-        /// <summary>
-        /// Stages an audit log entry without saving. It is persisted with the
-        /// entity changes in the caller's SaveChangesAsync operation.
-        /// </summary>
-        private void AddAuditLog(string action, int recordId, string recordName)
-        {
-            var userName = User.Identity?.Name ?? "Unknown";
-            var role = User.Claims
-                .FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value ?? "";
-
-            _context.AuditLogs.Add(new AuditLog
-            {
-                UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-                UserName = userName,
-                UserRole = role,
-                Action = action,
-                Module = AuditModule,
-                RecordId = recordId,
-                RecordName = recordName,
-                Timestamp = DateTime.UtcNow
-            });
-        }
     }
 }

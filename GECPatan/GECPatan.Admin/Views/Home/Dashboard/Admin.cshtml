@@ -27,8 +27,8 @@
                         <i class="fas @icon"></i>
                     </div>
                     <a asp-controller="@ctrl"
-                           asp-action="@action"
-                           class="small-box-footer">
+                       asp-action="@action"
+                       class="small-box-footer">
                         Manage <i class="fas fa-arrow-circle-right"></i>
                     </a>
                 </div>
@@ -66,11 +66,11 @@
                     @{
                         var actions = new[]
                         {
-                            ("Achievement",   "Create", "fa-trophy",    "outline-info",      "Add Achievement"),
                             ("Faculty",     "Create", "fa-plus",    "outline-success",   "Add Faculty"),
                             ("ContentPage", "Create", "fa-plus",    "outline-primary",   "New Page"),
                             ("TenderCategory","Create","fa-plus",   "outline-warning",   "Add Tender"),
                             ("DeptNotice",  "Create", "fa-plus",    "outline-secondary", "Add Notice"),
+                            ("Achievement",   "Create", "fa-plus",      "outline-info",      "Add Achievement"),
                             ("Home",        "HomePageSettings","fa-home","outline-danger","Home Settings")
                         };
                     }
@@ -109,9 +109,15 @@
                                     <td width="90"><small class="text-muted">@log.TimeAgo</small></td>
                                     <td width="120"><small><strong>@log.UserName</strong></small></td>
                                     <td>
-                                        @{ var bc = log.Action switch {
-                                            "Created" => "success", "Updated" => "info",
-                                            "Deleted" => "danger",  _ => "secondary" }; }
+                                        @{
+                                            var bc = log.Action switch
+                                            {
+                                                "Created" => "success",
+                                                "Updated" => "info",
+                                                "Deleted" => "danger",
+                                                _ => "secondary"
+                                            };
+                                        }
                                         <span class="badge badge-@bc" style="font-size:10px;">@log.Action</span>
                                         <small class="ml-1">@log.Module — @log.Record</small>
                                     </td>

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using GECPatan.Admin.Helpers;
+using System.Security.Claims;
 using GECPatan.Core.Data;
 using GECPatan.Core.Models.Domain;
 using GECPatan.Admin.Models.ViewModels;
@@ -121,9 +122,6 @@ namespace GECPatan.Admin.Controllers
                 };
 
                 _context.Departments.Add(dept);
-                await _context.SaveChangesAsync();
-
-                AddAuditLog("Created", (int)dept.DeptId, dept.Name);
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
@@ -295,22 +293,29 @@ namespace GECPatan.Admin.Controllers
             d.ShowIntake = model.ShowIntake;
             d.DisplayOrder = model.DisplayOrder;
 
-            ReplaceTextList(_context.DepartmentVisions, d.Visions, VisionItems,
+            _context.DepartmentVisions.SyncTextList(d.Visions, VisionItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.VisionText = text; x.DisplayOrder = order; },
                 (text, order) => new DepartmentVision { DeptId = id, VisionText = text, DisplayOrder = order });
 
-            ReplaceTextList(_context.DepartmentMissions, d.Missions, MissionItems,
+            _context.DepartmentMissions.SyncTextList(d.Missions, MissionItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.MissionText = text; x.DisplayOrder = order; },
                 (text, order) => new DepartmentMission { DeptId = id, MissionText = text, DisplayOrder = order });
 
-            ReplaceTextList(_context.DepartmentPEOs, d.PEOs, PEOItems,
+            _context.DepartmentPEOs.SyncTextList(d.PEOs, PEOItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.PEOText = text; x.DisplayOrder = order; },
                 (text, order) => new DepartmentPEO { DeptId = id, PEOText = text, DisplayOrder = order });
 
-            ReplaceTextList(_context.DepartmentPSOs, d.PSOs, PSOItems,
+            _context.DepartmentPSOs.SyncTextList(d.PSOs, PSOItems,
+                x => x.DisplayOrder,
+                (x, text, order) => { x.PSOText = text; x.DisplayOrder = order; },
                 (text, order) => new DepartmentPSO { DeptId = id, PSOText = text, DisplayOrder = order });
 
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                AddAuditLog("Edited", (int)d.DeptId, d.Name);
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
             }
@@ -438,7 +443,6 @@ namespace GECPatan.Admin.Controllers
 
             try
             {
-                AddAuditLog("Deleted", (int)d.DeptId, d.Name);
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -499,31 +503,6 @@ namespace GECPatan.Admin.Controllers
 
         // ── HELPERS ───────────────────────────────────────
 
-        /// <summary>
-        /// Replaces a department's child text-list collection (Vision, Mission,
-        /// PEO, PSO items) with the newline-separated values submitted by the
-        /// form. Shared by all four lists to avoid four copies of the same
-        /// remove/split/re-add logic.
-        /// </summary>
-        private void ReplaceTextList<T>(
-            DbSet<T> set,
-            IEnumerable<T> existing,
-            string? rawItems,
-            Func<string, int, T> factory) where T : class
-        {
-            set.RemoveRange(existing);
-
-            if (string.IsNullOrEmpty(rawItems)) return;
-
-            var items = rawItems.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-            int order = 0;
-            foreach (var raw in items)
-            {
-                var text = raw.Trim();
-                if (text.Length == 0) continue;
-                set.Add(factory(text, order++));
-            }
-        }
 
         /// <summary>
         /// Deletes a single file and never throws — used both for orphan
@@ -562,28 +541,5 @@ namespace GECPatan.Admin.Controllers
             return await _context.Users.FindAsync(userId);
         }
 
-        /// <summary>
-        /// Stages an audit log entry on the context without saving. Callers
-        /// commit it together with their own entity changes in a single
-        /// SaveChangesAsync call, so the audit entry and the change it
-        /// describes are always persisted atomically.
-        /// </summary>
-        private void AddAuditLog(string action, int recordId, string recordName)
-        {
-            var userName = User.Identity?.Name ?? "Unknown";
-            var role = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value ?? "";
-
-            _context.AuditLogs.Add(new AuditLog
-            {
-                UserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-                UserName = userName,
-                UserRole = role,
-                Action = action,
-                Module = AuditModule,
-                RecordId = recordId,
-                RecordName = recordName,
-                Timestamp = DateTime.UtcNow // stored in UTC; convert to local time when displaying
-            });
-        }
     }
 }
